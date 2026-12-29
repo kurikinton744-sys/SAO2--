@@ -77,7 +77,7 @@ aside{position:sticky;top:calc(var(--header) + 20px);min-width:0}
 .session h2 .ico{color:var(--accent)}
 .session .between+.between{margin-top:9px;color:var(--muted);font-size:13px}
 #runTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#totalGame{color:var(--ink);white-space:nowrap}
+#totalGame{color:var(--ink)}
 main{min-width:0}
 #nav{position:sticky;top:calc(var(--header) + 1px);background:var(--bg);z-index:3;box-shadow:0 -10px var(--bg)}
 .segmented{display:grid;grid-template-columns:1fr 1fr;gap:5px;border:1px solid var(--border);background:white;padding:5px;border-radius:15px;box-shadow:0 2px 3px #1e335006}
@@ -120,6 +120,9 @@ body:not(.collect) #tabs button:last-child{flex:1.7}
 .total h3{font-size:16px}
 .total input{font-size:clamp(17px,calc(34px - var(--digits)*1.8px),28px)}
 .add{gap:6px}
+.gameCount .mini{flex:1}
+.denom{color:var(--muted);font-size:12px;line-height:1.3;margin-top:-4px}
+#totalGame{white-space:normal;text-align:right}
 .mini{font-size:13px;min-height:34px;padding:5px 10px;border-radius:9px;color:var(--accent);background:var(--wash);border:0}
 .pattern{display:grid;grid-template-columns:repeat(3,1fr);width:72px;margin:2px auto;gap:4px}
 .pattern b{background:#e9eef6;border-radius:4px;aspect-ratio:1}
@@ -273,8 +276,8 @@ th:first-child{text-align:left}
   .pair .step:last-child{padding-top:7px}
   .total{grid-template-columns:auto 48%;gap:6px}
   .total .cardHead{display:block}
-  .total .add{justify-content:flex-start;gap:6px;margin-top:4px}
-  .total .mini{min-height:29px;padding:4px 8px;font-size:12px}
+  .denom{font-size:11px}
+  .gameCount .mini{min-height:34px;padding:4px 5px;font-size:12px}
   .total .step input{font-size:clamp(16px,calc(33px - var(--digits)*2.4px),24px)}
   .tracking{font-size:11px;gap:3px}
   .tracking input{width:15px;height:15px}
@@ -394,9 +397,10 @@ th:first-child{text-align:left}
 <noscript>このアプリにはJavaScriptが必要です。</noscript>
 <script>
 'use strict';
-// SAO2 chatgpt(1).xlsx の項目と設定1シートの確率。各配列は設定1～6の順。
+// SAO2 chatgpt(2).xlsx の項目と設定1シートの確率。各配列は設定1～6の順。
 const FIELDS = {
-  "NC3":["推測(通常)","A3","総合ゲーム数"],
+  "NC1":["推測(通常)","A1","総合ゲーム数"],
+  "NC3":["推測(通常)","A3","通常ゲーム数"],
   "NC5":["推測(通常)","A5","共通チャンス目B回数"],
   "NC7":["推測(通常)","A7","共通チャンス目AB"],
   "NF7":["推測(通常)","D7","確定CZ当選"],
@@ -613,7 +617,7 @@ const GROUPS = [
   {"title":"デスガンバトル","tab":"デスガン","rows":[{"label":"バレットなし","id":"SA227","win":"SD227"},{"label":"ウルティマ","id":"SA229","win":"SD229"}]}
 ];
 const FACTORS = [
-  {"row":3,"group":"通常時","title":"共通チャンス目B","hit":"NC5","rates":[0.000946073793755913,0.0010070493454179255,0.0010681478316599017,0.001129177958446251,0.00119019281123542,0.0012512512512512512],"base":"NC3","denom":[1057.0,993.0,936.2,885.6,840.2,799.2]},
+  {"row":3,"group":"通常時","title":"共通チャンス目B","hit":"NC5","rates":[0.000946073793755913,0.0010070493454179255,0.0010681478316599017,0.001129177958446251,0.00119019281123542,0.0012512512512512512],"base":"NC1","denom":[1057.0,993.0,936.2,885.6,840.2,799.2]},
   {"row":10,"group":"通常時","title":"共通チャンス目AB → 確定CZ","hit":"NF7","rates":[0.004,0.008,0.008,0.016,0.023,0.051],"base":"NC7"},
   {"row":18,"group":"通常時","title":"低確中スイカ → チャージ","hit":"NF9","rates":[0.402,0.445,0.41,0.484,0.422,0.551],"base":"NC9"},
   {"row":26,"group":"通常時","title":"低確中強チェリー → CZ","hit":"NC13","rates":[0.2,0.21,0.2,0.25,0.2,0.33],"base":"NC11"},
@@ -891,7 +895,8 @@ const LEGACY = {
 
 // 設定推測とデータの移行。画面に依存しない計算部分。
 const APP = 'sao2-counter';
-const KEY = APP + '-v3';
+const VERSION = 4;
+const KEY = APP + '-v' + VERSION;
 const MAX = 999999999;
 const IDS = Object.keys(FIELDS);
 const SIX = [1,2,3,4,5,6];
@@ -913,14 +918,15 @@ function usedRates(f,s){
   if(f.group==='AT終了画面' && s.screen==='off')return null;
   return f.rates;
 }
-// 試行数を共用する4項目は、各々が記録対象の時だけ「0回」を証拠に含める。
+// ゲーム数やCZ失敗回数を分母にする項目は、記録対象の時だけ0回も判別に使う。
 function observation(f,s){
   const n = f.base ? s.counts[f.base] : null, k = s.counts[f.hit];
   const rates = usedRates(f,s);
   let reason = '';
   if(!rates) reason = '記録のみ';
   else if(shared.includes(f.hit) && !s.tracked.includes(f.hit)) reason = '対象外';
-  else if(f.base && k>n) reason = n ? '試行超過' : '分母未入力';
+  else if(f.base && n===0 && (k>0 || s.tracked.includes(f.hit))) reason = '分母未入力';
+  else if(f.base && k>n) reason = '試行超過';
   else if(f.base ? !n : !k) reason = '未入力';
   return {f,n,k,rates,reason};
 }
@@ -951,7 +957,7 @@ function setCount(s,id,value){
   if(wasZero && value>0 && shared.includes(id) && !s.tracked.includes(id)) s.tracked.push(id);
 }
 function warnings(s,result){
-  const a=result.obs.filter(x=>['試行超過','分母未入力'].includes(x.reason)).map(x=>x.f.title);
+  const a=result.obs.filter(x=>['試行超過','分母未入力'].includes(x.reason)).map(x=>x.reason==='分母未入力'?x.f.title+'（'+FIELDS[x.f.base][2]+'を入力）':x.f.title);
   for(const r of recordRows) if(r.win && s.counts[r.win]>s.counts[r.id]) a.push(r.group+'・'+r.label);
   if(s.counts.AF3>s.counts.AC3) a.push('荒野スタート・当選');
   if(s.counts.AF5>s.counts.AC5) a.push('バギースタート・当選');
@@ -960,10 +966,12 @@ function warnings(s,result){
 function ensure(ok){if(!ok)throw Error('データ形式または数値を確認してください。');}
 function number(n){ensure(Number.isSafeInteger(n) && n>=0 && n<=MAX);return n;}
 function object(x){return x!=null && typeof x==='object' && !Array.isArray(x);}
-function readRun(x){
+function readRun(x,version=VERSION){
   ensure(object(x) && object(x.counts) && object(x.legacy) && Array.isArray(x.tracked));
   const s=empty();
-  for(const id of IDS) s.counts[id]=number(x.counts[id]);
+  // v3のC3は総合ゲーム数。新しい通常ゲーム数は過去の総合値から推定しない。
+  const counts=version===3?{...x.counts,NC1:x.counts.NC3,NC3:0}:x.counts;
+  for(const id of IDS) s.counts[id]=number(counts[id]);
   for(const k of Object.keys(x.legacy)){ensure(Object.hasOwn(LEGACY,k));s.legacy[k]=number(x.legacy[k]);}
   ensure(x.tracked.every(k=>shared.includes(k)));
   s.tracked=[...new Set(x.tracked)];
@@ -975,9 +983,9 @@ function readRun(x){
 }
 function unpack(x,fromFile=false){
   ensure(object(x) && (!fromFile || x.app===APP));
-  if(x.version===3){
+  if(x.version===VERSION || x.version===3){
     ensure(x.app===APP && Array.isArray(x.history));
-    return {current:readRun(x.current),history:x.history.map(readRun)};
+    return {current:readRun(x.current,x.version),history:x.history.map(item=>readRun(item,x.version))};
   }
   ensure([1,2].includes(x.version) && object(x.counts));
   const s=empty();
@@ -992,7 +1000,7 @@ function unpack(x,fromFile=false){
   if(typeof x.memo==='string') s.memo=x.memo;
   return {current:s,history:[]};
 }
-function pack(db){return {app:APP,version:3,current:db.current,history:db.history};}
+function pack(db){return {app:APP,version:VERSION,current:db.current,history:db.history};}
 
 // 収集項目の割合を比較するときに使う分母。同じ実戦内の同じ種類の合計だけを使う。
 const compareGroups = GROUPS.concat([{
@@ -1127,17 +1135,22 @@ function stat(n,k,reciprocal=false){
 function pair(n,k,title,win='当選',base='試行',context=''){
   return '<div class="card surface pair">'+cardHead(title,stat(n,k))+step(n,context+title,base)+step(k,context+title,win)+'</div>';
 }
-function total(id,title,games=false){
-  const buttons=games?'<div class="add">'+act('add','+100','mini','data-val="100"')+act('add','+1000','mini','data-val="1000"')+'</div>':'';
-  return '<div class="card surface total">'+cardHead(title,buttons)+step(id,title)+'</div>';
+function total(id,title){
+  return '<div class="card surface total">'+cardHead(title)+step(id,title)+'</div>';
+}
+function gameCount(id){
+  const title=FIELDS[id][2];
+  const shortcuts=[100,1000].map(v=>act('add','+'+v,'mini','data-game="'+id+'" data-val="'+v+'" aria-label="'+title+'を'+v+'増やす"')).join('');
+  return '<div class="card surface gameCount">'+cardHead(title)+step(id,title)+'<div class="add">'+shortcuts+'</div></div>';
 }
 function linked(id,label){
   const f=byHit[id];
-  return '<div class="card surface linked">'+cardHead(label)+step(id,label)+
+  const base=f.denom?'<small class="denom">'+FIELDS[f.base][2]+'で計算</small>':'';
+  return '<div class="card surface linked">'+cardHead(label)+base+step(id,label)+
     '<div class="between"><label class="tracking"><input type="checkbox" data-track="'+id+'">判別に使う</label>'+stat(f.base,id,!!f.denom)+'</div></div>';
 }
 function normalView(){
-  return section('ゲーム数・直撃',total('NC3','総合ゲーム数',true)+linked('NC5','共通チャンス目B')+linked('NC19','AT直撃'),
+  return section('ゲーム数・直撃',gameCount('NC1')+gameCount('NC3')+linked('NC5','共通チャンス目B')+linked('NC19','AT直撃'),
     act('guide',icon('info')+'0回の扱い','textbtn'))+
     section('小役・CZ当選',pair('NC7','NF7','共通チャンス目AB','確定CZ')+
       pair('NC9','NF9','低確中スイカ','チャージ')+pair('NC11','NC13','低確中強チェリー','CZ当選')+
@@ -1223,7 +1236,7 @@ function refresh(){
   const s=run(),c=s.counts;
   dash(predict(s));
   $('undo').disabled=!past.length;
-  $('totalGame').textContent=fmt(c.NC3)+' G';
+  $('totalGame').textContent='総合 '+fmt(c.NC1)+' G ／ 通常 '+(c.NC3?fmt(c.NC3)+' G':'—');
   $('runTitle').textContent=s.name||s.date.replaceAll('-','/');
   if($('quickMemo').value!==s.memo)$('quickMemo').value=s.memo;
   all('.step').forEach(el=>{
@@ -1236,8 +1249,9 @@ function refresh(){
   all('[data-track]').forEach(b=>b.checked=s.tracked.includes(b.dataset.track));
   all('[data-n]').forEach(e=>{
     const n=c[e.dataset.n],k=c[e.dataset.k],paused=shared.includes(e.dataset.k) && !s.tracked.includes(e.dataset.k);
-    e.textContent=paused?'—':ratio(n,k,e.dataset.recip==='1');
-    e.classList.toggle('invalid',!paused && k>n);
+    const missing=!paused && !n && s.tracked.includes(e.dataset.k);
+    e.textContent=paused?'—':missing?(e.dataset.n==='NC3'?'通常G未入力':e.dataset.n==='NC1'?'総合G未入力':'分母未入力'):ratio(n,k,e.dataset.recip==='1');
+    e.classList.toggle('invalid',missing || (!paused && k>n));
   });
   all('[data-sum]').forEach(el=>el.textContent='計 '+fmt(el.dataset.sum.split(',').reduce((sum,k)=>sum+c[k],0))+'回');
 }
@@ -1286,12 +1300,13 @@ function details(){
 function guide(){
   show('使い方・計算方法',
     '<h3>実戦中の入力</h3><p>＋と−で1ずつ増減します。数字をタップすると直接入力できます。試行と当選は別々に数えてください。誤入力は「戻す」で直せます。</p>'+
-    '<h3>0回と未記録の違い</h3><p>総合ゲーム数とCZ失敗回数を共用する4項目は、1回以上の入力で「判別に使う」がオンになります。観測して0回だった場合は自分でオンにしてください。回数を減らして0に戻した場合もオンのままです。数えていない場合はオフにします。</p>'+
+    '<h3>ゲーム数の使い分け</h3><p>総合ゲーム数は共通チャンス目Bに、通常ゲーム数はAT直撃に使います。2つのゲーム数は別々に入力してください。旧版から引き継いだ実戦では、通常ゲーム数を入力するまでAT直撃を推測から外します。</p>'+
+    '<h3>0回と未記録の違い</h3><p>共通チャンス目B、AT直撃、アイテム獲得、暗夜の決闘発生は、1回以上の入力で「判別に使う」がオンになります。観測して0回だった場合は自分でオンにしてください。回数を減らして0に戻した場合もオンのままです。数えていない場合はオフにします。</p>'+
     '<p>それ以外の試行・当選の組では、試行が1回以上なら当選0回も計算に使います。当選が試行より多い場合は警告を出し、その率を除外します。</p>'+
     '<h3>記録したデータを比較する</h3><p>「データ収集」の全項目と、荒野・バギーの当選回数は記録専用です。設定推測は変わりません。弾痕2個は「設定判別 → AT」から入力します。</p>'+
     '<p>1台・1実戦ごとに「保存・履歴」から履歴に残します。設定が確認できた場合だけ設定欄を選びます。比較では未確認の実戦も分けて表示します。</p>'+
     '<h3>推測値の読み方</h3><p>入力前の設定1～6はそれぞれ1/6です。Excelの「設定1」シートを使い、試行と当選は二項分布、開始ステージ・弾痕2個・終了画面は各パターンの出現確率の積で比較します。トロフィーは候補を絞ります。</p>'+
-    '<p>表の参照先は入力名に合わせました。共通チャンス目Bは総合ゲーム数を分母にします。未到達デスガンは同じ行の当選回数を、終了画面はそれぞれの出現回数を使います。</p>'+
+    '<p>表の参照先は入力名に合わせました。未到達デスガンは同じ行の当選回数を、終了画面はそれぞれの出現回数を使います。</p>'+
     '<p>項目が独立であると仮定した参考値です。同じ出来事に関連する項目や一部だけを選んで記録した場合、推測が偏ることがあります。表示は丸めるため合計は100%からずれる場合があります。</p>'+
     '<h3>記録を守るには</h3><p>自動保存先はこのブラウザ内です。別の端末には同期されません。定期的に「保存・履歴」からJSONを保存してください。CSVはExcelでの分析用です。</p>'+
     act('detail','判別の内訳・条件'+icon('next'),'btn full'));
@@ -1315,7 +1330,8 @@ function manage(){
     out+='<div class="grid smallgap">'+act('compare',icon('compare')+'設定別に比較')+act('csvAll',icon('download')+'全履歴CSV')+'</div>';
     db.history.forEach((a,i)=>{
       const r=predict(a);
-      out+='<details><summary>'+html(a.date)+'　'+html(a.name||fmt(a.counts.NC3)+' G')+'　'+(a.confirmed?'設定'+a.confirmed:'未確認')+'</summary><p>'+html(a.memo)+'</p><p>'+fmt(a.counts.NC3)+' G　推測4以上 '+html(percent(r.high))+'</p>'+
+      const pending=a.tracked.includes('NC19') && !a.counts.NC3;
+      out+='<details><summary>'+html(a.date)+'　'+html(a.name||fmt(a.counts.NC1)+' G')+'　'+(a.confirmed?'設定'+a.confirmed:'未確認')+'</summary><p>'+html(a.memo)+'</p><p>'+'総合 '+fmt(a.counts.NC1)+' G ／ 通常 '+(a.counts.NC3?fmt(a.counts.NC3)+' G':'未入力')+'　推測4以上 '+html(percent(r.high))+'</p>'+(pending?'<p>通常ゲーム数が未入力のためAT直撃を除外中です。「再開」から追加入力できます。</p>':'')+
         '<div class="buttons">'+act('resume','再開','btn','data-index="'+i+'"')+act('oneCsv','CSV','btn','data-index="'+i+'"')+act('remove','削除','btn danger','data-index="'+i+'"')+'</div></details>';
     });
   }
@@ -1381,11 +1397,12 @@ function persist(){
 function loadData(){
   try{
     lastStored=localStorage.getItem(KEY);
-    const raw=lastStored??localStorage.getItem(APP+'-v2')??localStorage.getItem(APP+'-v1');
+    const raw=lastStored??localStorage.getItem(APP+'-v3')??localStorage.getItem(APP+'-v2')??localStorage.getItem(APP+'-v1');
     if(raw!=null){
       const source=JSON.parse(raw);
       db=unpack(source);
-      if(source.version!==3)notice('旧版の記録を引き継ぎました。旧報酬200は別に保管しています。');
+      if(source.version===3)notice('総合ゲーム数と履歴を引き継ぎました。AT直撃の判別には通常ゲーム数を入力してください。');
+      else if(source.version<3)notice('旧版の記録を引き継ぎました。旧報酬200は別に保管しています。');
     }
   }catch(e){locked=true;storageError('保存内容を読み取れず、自動保存を止めました。');return;}
   persist();
@@ -1424,10 +1441,10 @@ async function restoreFile(file){
   try{
     const data=JSON.parse(await file.text());
     const next=unpack(data,true);
-    if(data.version!==3) next.history=db.history;
-    const message=data.version===3?'現在の入力と履歴をJSONの内容（履歴'+next.history.length+'件）に置き換えますか？':'現在の入力を旧版データに置き換えますか？ 履歴は残ります。';
+    if(data.version<3) next.history=db.history;
+    const message=data.version>=3?'現在の入力と履歴をJSONの内容（履歴'+next.history.length+'件）に置き換えますか？':'現在の入力を旧版データに置き換えますか？ 履歴は残ります。';
     if(confirm(message)){
-      replace(next,'読み込みました');
+      replace(next,data.version===3?'読み込みました。AT直撃の判別には通常ゲーム数を入力してください。':'読み込みました');
     }
   }catch(e){alert('読み込めませんでした。SAO2カウンターのJSONファイルを確認してください。');}
   finally{$('import').value='';}
@@ -1440,7 +1457,7 @@ const actions={
     commit(true);notice('直前の操作を戻しました');
   },
   close(){ $('dialog').close(); },
-  add(b){adjust('NC3',run().counts.NC3+Number(b.dataset.val));},
+  add(b){const id=b.dataset.game;adjust(id,run().counts[id]+Number(b.dataset.val));},
   sniper(){mode=0;tabs[0]=2;paint();$('sniper').scrollIntoView({block:'center'});},
   detail:details,manage,guide,compare,
   csv(){download('csv',csvData([run()]));},
