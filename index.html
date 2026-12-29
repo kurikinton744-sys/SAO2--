@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111d37">
+<title>SAO2 実戦カウンター｜設定判別・データ収集</title>
+<style>:root{
+  color-scheme:light;
+  --bg:#f3f6fb;--ink:#15233f;--muted:#596b86;--border:#dce4ef;
+  --accent:#2958d9;--wash:#ebf1ff;--dark:#142340;--mint:#60ebd1;
+  --space:14px;--header:68px;--pad:18px;
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",sans-serif;
+  color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;
+  -webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+[hidden]{display:none!important}
+body.collect main{--accent:#087b74;--wash:#e2f6f1}
+button,input,textarea,select{color:inherit;font:inherit;min-width:0}
+button,select,summary,.tracking{cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;font-weight:650;padding:0;display:inline-flex;gap:7px;align-items:center;justify-content:center;user-select:none;-webkit-tap-highlight-color:transparent;line-height:1.35}
+#shortDetail{display:none}
+button:disabled{opacity:.45;cursor:default}
+button:active:not(:disabled){transform:translateY(1px);filter:brightness(.91)}
+:focus-visible{outline:3px solid #7192f8;outline-offset:2px}
+.ico{height:19px;width:19px;flex:none;vertical-align:middle}
+h2{font-size:17px;line-height:1.45;display:flex;align-items:center;gap:8px;font-weight:750}
+h3{font-size:15px;font-weight:700;line-height:1.4}
+.wrap{width:min(1100px,94%);margin-inline:auto}
+.topbar{background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.top,.between,.brand,.actions,.buttons,.sectionHead,.cardHead,.dashHeading,.footline,.line,.dialogHead,.add{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.top{height:var(--header)}
+.brand{gap:8px;letter-spacing:.02em;white-space:nowrap}
+h1{font:italic 1000 28px/1 Arial,sans-serif;letter-spacing:-1.5px}
+h1 span{color:var(--accent)}
+.brand b{font-size:16px;border-left:1px solid var(--border);padding-left:15px;margin-left:8px}
+.actions{gap:8px;margin-left:auto}
+.status{font-size:12px;font-weight:600;color:#517168;margin-left:10px;display:flex;align-items:center;gap:5px}
+.status:before{content:"";border-radius:50%;width:7px;height:7px;background:#0fb392}
+.status.bad:before{background:#cd4c30}
+.btn,.mini{min-height:40px;color:#263b5d;border:1px solid #d5deec;background:white;border-radius:10px;padding:7px 14px;font-size:14px;box-shadow:0 1px 2px #18316506}
+.btn.square{width:40px;padding:0}
+.btn.primary,#manage{color:#fff;background:var(--accent);border-color:var(--accent)}
+.btn.danger{color:#ac3a32}
+.btn.full{width:100%;margin:10px 0 0;min-height:44px}
+.textbtn{color:var(--accent);gap:4px;min-height:32px;font-size:13px;flex:none}
+.textbtn .ico{width:15px;height:15px}
+.layout{display:grid;grid-template-columns:clamp(302px,31%,348px) minmax(0,1fr);gap:28px;align-items:start;margin-top:24px}
+aside{position:sticky;top:calc(var(--header) + 20px);min-width:0}
+.dashboard{background:linear-gradient(124deg,#142849,#101a32 76%);color:white;position:relative;overflow:hidden;border-radius:20px;padding:17px 21px;box-shadow:0 4px 10px #132c5412}
+.dashboard>*:not(.scope){position:relative}
+.scope{position:absolute;opacity:.13;right:-66px;top:-26px;width:230px;transform:rotate(-23deg);pointer-events:none}
+.dashHeading{justify-content:flex-start;gap:9px}
+.dashHeading h2 .ico{color:var(--mint)}
+.dashHeading .textbtn,.footline .textbtn{margin-left:auto;color:#dbe8ff}
+#used{font-size:11px;font-weight:600;color:#dae6fe;border-radius:7px;padding:3px 7px;background:#ffffff1a}
+.highs{display:flex;margin:18px 0 10px}
+.highs>div{width:50%;display:flex;flex-direction:column;gap:3px}
+.highs>div+div{border-left:1px solid #ffffff35;padding-left:21px}
+.highs span{color:#d5e0fa;font-size:13px;font-weight:550}
+.highs strong{font:700 clamp(29px,3vw,36px)/1.15 Arial,sans-serif;letter-spacing:-1px}
+#high{color:var(--mint)}
+#bars{display:flex;flex-direction:column;gap:14px;margin:23px 0}
+.bar{display:grid;grid-template-columns:44px 1fr 64px;align-items:center;gap:10px}
+.bar span{color:#d6e1fa;font-size:13px;font-weight:600}
+.bar b{display:block;background:#ffffff20;overflow:hidden;border-radius:6px}
+.bar i{display:block;background:#88aaff;height:7px;border-radius:inherit;transition:width .16s ease}
+.bar strong{font:700 16px/1.25 Arial,sans-serif;text-align:right}
+.bar.lead strong,.bar.lead span{color:var(--mint)}
+.bar.lead i{background:var(--mint)}
+.footline{border-top:1px solid #ffffff20;padding-top:9px;color:#c2cfee;font-size:11px;gap:4px}
+.footline button{font-size:11px}
+.session{padding:16px 19px;margin-top:16px}
+.session h2 .ico{color:var(--accent)}
+.session .between+.between{margin-top:9px;color:var(--muted);font-size:13px}
+#runTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#totalGame{color:var(--ink);white-space:nowrap}
+main{min-width:0}
+#nav{position:sticky;top:calc(var(--header) + 1px);background:var(--bg);z-index:3;box-shadow:0 -10px var(--bg)}
+.segmented{display:grid;grid-template-columns:1fr 1fr;gap:5px;border:1px solid var(--border);background:white;padding:5px;border-radius:15px;box-shadow:0 2px 3px #1e335006}
+.segmented button{gap:8px;border-radius:10px;min-height:44px;font-size:16px;color:var(--muted)}
+.segmented button[aria-pressed=true]{color:white;background:var(--accent)}
+#tabs,.filters{display:flex}
+#tabs{border-bottom:1px solid #d2dcec;gap:8px;padding:6px 0 0}
+#tabs button{min-height:46px;color:var(--muted);flex:1;position:relative;white-space:nowrap;font-size:14px}
+body:not(.collect) #tabs button:last-child{flex:1.7}
+#tabs button[aria-pressed=true]{color:var(--accent)}
+#tabs button[aria-pressed=true]:after{position:absolute;content:"";height:3px;border-radius:8px;background:currentColor;inset:auto 5px -1px}
+.sectionHead{margin:18px 0 11px;min-height:30px;gap:6px}
+.sectionHead h2:before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent);flex:none}
+.hint{font-size:12px;color:var(--muted)}
+.grid,.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
+.surface{border-radius:16px;background:#fff;border:1px solid var(--border);box-shadow:0 2px 4px #20365606}
+.card{padding:15px var(--pad) 16px;display:flex;gap:10px;flex-direction:column;min-width:0}
+.cardHead{justify-content:space-between;gap:5px;flex-wrap:wrap}
+.cardHead h3{letter-spacing:.005em}
+.card:has(input:focus){border-color:var(--accent)}
+.step{display:grid;grid-template-columns:46px minmax(0,1fr) 48px;align-items:center;gap:4px;min-width:0}
+.step:has(span){grid-template-columns:55px 44px minmax(0,1fr) 48px}
+.step span{font-size:12px;font-weight:550;color:var(--muted);line-height:1.25}
+.step input{padding:0;text-align:center;font:700 clamp(16px,calc(34px - var(--digits)*2px),24px)/1.2 Arial,sans-serif;letter-spacing:-.03em;border:0;border-radius:7px;width:100%;height:42px;background:white;color:var(--ink)}
+.step button{height:44px;border-radius:11px}
+.step .ico{width:23px;height:23px;stroke-width:2.4}
+.minus{background:#eff3f9;color:#3d536d}
+.plus{background:var(--accent);color:white}
+.pair .step:last-child .plus{color:var(--accent);background:var(--wash)}
+.pair .step:last-child{border-top:1px solid #edf1f6;padding-top:9px}
+.pair .step:last-child input{color:var(--accent)}
+.pair .cardHead{margin-bottom:auto}
+.linked .between{gap:3px;flex-wrap:wrap}
+.tracking{display:inline-flex;gap:5px;align-items:center;min-height:28px;font-size:12px;color:var(--muted);font-weight:550}
+.tracking input{margin:0;accent-color:var(--accent);width:16px;height:16px}
+.rate{font:700 13px/1.4 Arial,sans-serif;background:var(--wash);color:var(--accent);padding:3px 7px;border-radius:6px}
+.rate.invalid{color:#ab4225;background:#fff2e8;font-size:11px}
+.total{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(225px,45%);align-items:center}
+.total .cardHead{justify-content:flex-start;gap:20px}
+.total h3{font-size:16px}
+.total input{font-size:clamp(17px,calc(34px - var(--digits)*1.8px),28px)}
+.add{gap:6px}
+.mini{font-size:13px;min-height:34px;padding:5px 10px;border-radius:9px;color:var(--accent);background:var(--wash);border:0}
+.pattern{display:grid;grid-template-columns:repeat(3,1fr);width:72px;margin:2px auto;gap:4px}
+.pattern b{background:#e9eef6;border-radius:4px;aspect-ratio:1}
+.pattern b.mark{background:var(--accent);display:grid;place-items:center}
+.pattern b.mark:after{content:"";width:35%;height:35%;background:#fff;border-radius:50%}
+.medal{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;box-shadow:inset 0 0 0 1px #0001}
+.m0{background:#bf7b54}.m1{background:#a9b7c7}.m2{background:#ecb21e}.m3{background:#805be3}.m4{background:linear-gradient(135deg,#fa7388,#f1cb37,#40c982,#0ac6f9,#9256f6)}
+.context,.linkrow{display:flex;align-items:center;font-size:13px;margin-top:12px;gap:6px;color:var(--muted)}
+.context .ico{width:16px}
+.linkrow{color:var(--accent);min-height:32px}
+.filters{margin-top:12px;gap:7px}
+.filters button{font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:10px;background:white;min-height:38px;padding:5px 16px}
+.filters button[aria-pressed=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
+#bottom{display:flex;justify-content:center;gap:8px;margin-top:26px}
+#nosave,.warn,#warning{color:#8e4218;background:#fff2dc;border:1px solid #ffdaab;padding:10px 12px;font-size:13px}
+#warning{margin-top:10px;width:100%;border-radius:10px}
+#nosave{text-align:center}
+@media(hover:hover){
+  button:hover:not(:disabled){filter:brightness(.95)}
+  button.minus:hover{background:#d6e0f0}
+  .textbtn:hover{text-decoration:underline}
+}
+/* 入出力・内訳 */
+dialog{border:0;padding:0;color:var(--ink);background:#fff;border-radius:20px;width:min(560px,95vw);max-height:90vh;max-height:90dvh;box-shadow:0 18px 80px #091b4044;overscroll-behavior:contain}
+dialog::backdrop{background:#0a183e70;backdrop-filter:blur(3px)}
+body:has(dialog[open]){overflow:hidden}
+.dialogHead{position:sticky;top:0;padding:14px 20px;z-index:2;background:white;border-bottom:1px solid var(--border)}
+.dialogEnd{padding:8px 20px 20px;display:flex;justify-content:center}
+.dialogEnd button{min-width:120px}
+#panel{padding:18px 20px 8px;overflow-wrap:anywhere}
+#panel h3{margin:22px 0 9px;border-left:4px solid var(--accent);padding-left:10px}
+#panel h3:first-child{margin-top:0}
+#panel p{line-height:1.75;font-size:14px;color:#425675;margin:8px 0;white-space:pre-line}
+#panel p.small{font-size:13px}
+#panel ul{padding-left:18px;margin:4px 0}
+details{border:1px solid var(--border);border-radius:10px;margin:8px 0 0;padding:0 12px}
+details[open]{padding-bottom:12px}
+summary{font-size:14px;font-weight:650;padding:13px 0;color:#2e4262}
+.line{gap:5px;font-size:13px;margin-top:5px;padding:7px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.line small{color:#526885}
+.refs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}
+.refs span{font-size:11px;background:var(--bg);border-radius:7px;text-align:center;color:#687892;padding:5px}
+.refs b{display:block;color:var(--ink);font-size:13px}
+.stack{display:flex;flex-direction:column;font-size:13px;font-weight:650;min-width:0;margin:0 0 10px}
+.stack input,.stack select,textarea{display:block;width:100%;border:1px solid #d1dcea;background:#f8fafd;border-radius:9px;min-width:0;margin:5px 0 0;padding:9px 10px;font-size:16px;min-height:44px;font-weight:400}
+textarea{resize:vertical}
+.session textarea{font-size:14px;margin:9px 0 2px}
+.smallgap{gap:8px;margin:9px 0}
+.buttons{justify-content:flex-start;flex-wrap:wrap}
+table{border-collapse:collapse;font-size:13px;width:100%;text-align:right}
+thead{background:var(--wash)}
+th,td{padding:10px 4px;border-bottom:1px solid var(--border)}
+th:first-child{text-align:left}
+#toast{pointer-events:none;position:fixed;z-index:10;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;transition:opacity .15s,transform .15s;background:#142340;color:white;border-radius:12px;max-width:91vw;width:max-content;padding:11px 16px;font-size:14px;box-shadow:0 4px 20px #10203d33}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1050px){
+  :root{--space:10px;--pad:12px}
+  .layout{gap:18px}
+  .total{grid-template-columns:1fr 45%}.total .cardHead{gap:7px}
+  .step{grid-template-columns:42px minmax(0,1fr) 44px}
+  .step:has(span){grid-template-columns:49px 40px minmax(0,1fr) 43px}
+  .step{gap:2px}
+  .mini{padding:4px 7px;font-size:12px}
+  .total h3{font-size:14px}
+  .cardHead h3{font-size:14px}
+}
+@media(min-width:851px) and (max-height:820px){
+  .session{display:none}#bars{margin:12px 0;gap:10px}
+}
+@media(max-width:850px){
+  :root{--header:54px;--dashboard:120px;--space:10px;--pad:14px}
+  .wrap{width:min(650px,95%)}
+  .layout{display:block;margin-top:8px}
+  .topbar{border:none}
+  .top{gap:4px}
+  .brand svg{width:29px;height:29px}
+  .brand h1{font-size:23px}
+  .brand b{font-size:14px;padding-left:9px;margin-left:3px}
+  .actions{gap:5px}
+  .actions .btn{font-size:13px;padding:6px 9px;min-height:36px;gap:5px}
+  .actions .btn.square{width:34px;padding:0}
+  .actions .ico{width:16px}
+  aside{top:var(--header);background:var(--bg);z-index:4;padding:0 0 7px}
+  .session,.footline{display:none}
+  .dashboard{display:grid;grid-template-columns:auto 1fr;gap:8px 5px;align-items:center;height:var(--dashboard);padding:10px 14px 12px;border-radius:15px}
+  .scope{width:150px;right:-48px;top:-33px}
+  .dashHeading{display:contents}
+  .dashHeading h2{display:none}
+  #used{position:absolute;left:14px;top:13px;padding:3px 6px}
+  .dashHeading .textbtn{order:2;font-size:12px;min-height:31px;position:relative;justify-self:end;grid-column:2}
+  .highs{order:1;grid-column:1;margin:0 0 0 78px;gap:12px;position:relative}
+  .highs>div{width:auto;white-space:nowrap;gap:4px;align-items:baseline;flex-direction:row}
+  .highs>div+div{padding-left:11px}
+  .highs span{font-size:11px}
+  .highs strong{font-size:20px;letter-spacing:-.6px}
+  #bars{grid-column:1/-1;order:3;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin:0}
+  .bar{display:flex;flex-direction:column;gap:3px}
+  .bar span{font-size:11px;line-height:1.25}
+  .bar b{order:3;width:100%;margin-top:3px}
+  .bar i{height:4px}
+  .bar strong{font-size:15px;text-align:center;letter-spacing:-.2px}
+  #nav{top:calc(var(--header) + var(--dashboard) + 7px);box-shadow:none}
+  .segmented{padding:4px;border-radius:13px}
+  .segmented button{font-size:15px;min-height:38px;border-radius:9px}
+  #tabs{padding-top:3px;gap:5px}
+  #tabs button{min-height:41px;font-size:13px}
+  .sectionHead{margin:12px 0 8px}
+  .sectionHead h2{font-size:16px}
+  .card{padding:12px var(--pad);gap:8px;border-radius:13px}
+  .step:has(span){grid-template-columns:50px 41px minmax(0,1fr) 44px}
+  .step input{font-size:clamp(16px,calc(32px - var(--digits)*2.6px),23px)}
+  .tracking{font-size:12px}
+}
+@media(max-width:575px){
+  :root{--header:50px;--dashboard:111px;--pad:10px;--space:9px}
+  .layout{margin-top:5px}
+  .wrap{width:calc(100% - 20px)}
+  .brand{gap:5px}
+  .brand b{display:none}
+  .status{font-size:10px;margin-left:6px;gap:4px}
+  .actions .btn.square,.fullDetail{display:none}
+  #shortDetail{display:inline}
+  .dashboard{padding:8px 10px 12px;gap:4px}
+  .highs{margin:0;gap:9px}
+  .highs>div+div{padding-left:9px}
+  .highs span{font-size:11px}
+  #used{display:none}
+  #bars{gap:8px}
+  .bar strong{font-size:14px}
+  #tabs button{font-size:12px}
+  body:not(.collect) #tabs button:last-child{flex:2.15}
+  body.collect #tabs{gap:0}
+  body.collect #tabs button:first-child,body.collect #tabs button:last-child{flex:1.38}
+  body.collect #tabs button:nth-child(3){flex:1.35}
+  body.collect #tabs button:nth-child(2){flex:.75}
+  #tabs button[aria-pressed=true]:after{inset:auto 0 -1px}
+  .sectionHead{min-height:24px}
+  .sectionHead h2{font-size:15px;gap:6px}
+  .hint,.context{font-size:11px}
+  .card{padding-block:10px}
+  .cardHead h3{font-size:13px}
+  .step{grid-template-columns:40px minmax(0,1fr) 43px}
+  .step:has(span){grid-template-columns:30px 35px minmax(0,1fr) 38px}
+  .step input{height:41px;font-size:clamp(16px,calc(26px - var(--digits)*2.1px),22px)}
+  .step button{height:41px;border-radius:9px}
+  .step .ico{height:20px;width:20px}
+  .step span{font-size:11px;word-break:keep-all;overflow-wrap:anywhere;text-align:center}
+  .pair .cardHead{align-content:flex-start}
+  .pair .step input{letter-spacing:-.04em}
+  .step input:focus{position:relative;z-index:1;box-shadow:0 0 0 2px var(--accent)}
+  .pair .step:last-child{padding-top:7px}
+  .total{grid-template-columns:auto 48%;gap:6px}
+  .total .cardHead{display:block}
+  .total .add{justify-content:flex-start;gap:6px;margin-top:4px}
+  .total .mini{min-height:29px;padding:4px 8px;font-size:12px}
+  .total .step input{font-size:clamp(16px,calc(33px - var(--digits)*2.4px),24px)}
+  .tracking{font-size:11px;gap:3px}
+  .tracking input{width:15px;height:15px}
+  .rate{font-size:11px;padding:2px 4px}
+  .filters button{flex:1;font-size:12px;padding:6px 3px}
+  #panel{padding:14px}
+  #panel .btn{padding:8px;font-size:13px}
+  .dialogHead{padding:10px 14px}
+  .textbtn{font-size:12px}
+  .formgrid{gap:8px}
+}
+@media(max-width:370px){
+  :root{--header:48px;--dashboard:103px;--space:7px;--pad:7px}
+  .wrap{width:calc(100% - 14px)}
+  .actions .btn{font-size:12px;gap:3px;padding:5px 7px}
+  .status{margin-left:2px;font-size:9px}
+  .brand svg{width:25px;height:25px}
+  .brand h1{font-size:21px}
+  .highs{gap:6px}.highs>div+div{padding-left:6px}
+  .highs span{font-size:10px}
+  .highs strong{font-size:16px}
+  #bars{gap:5px}
+  .bar strong{font-size:12px}
+  #tabs button{font-size:11px}
+  .dashHeading .textbtn{font-size:11px;gap:0}
+  .sectionHead h2{font-size:14px}
+  .cardHead h3{font-size:12px}
+  .step{grid-template-columns:36px minmax(0,1fr) 39px;gap:1px}
+  .step:has(span){grid-template-columns:25px 32px minmax(0,1fr) 34px}
+  .step span{font-size:10px}
+  .tracking{font-size:10px}
+  .rate{font-size:10px}
+  .total .step{grid-template-columns:33px minmax(0,1fr) 35px}
+  .total .step input{font-size:clamp(16px,calc(30px - var(--digits)*2.5px),23px)}
+  .hint{font-size:10px}
+}
+@media(max-height:600px){
+  #nav,aside{position:static}.session{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:575px){
+  .step[data-id="NF9"] span{font-size:10px;font-feature-settings:"palt";letter-spacing:-.04em}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <path fill="#2858df" d="M12 1H39L33 9H16L8 20l8 11h10l4-6H17l-5-7h28L29 39H12L0 20Z"/>
+        <path fill="#12b79d" d="m19 11 14 0-3 5H16z"/>
+      </svg>
+      <h1>SAO<span>2</span></h1><b>実戦カウンター</b>
+    </div>
+    <span id="saveState" class="status">自動保存</span>
+    <div class="actions">
+      <button data-do="undo" id="undo" class="btn" disabled><i data-ico="undo"></i>戻す</button>
+      <button data-do="manage" class="btn" id="manage"><i data-ico="folder"></i>保存・履歴</button>
+      <button data-do="guide" aria-label="使い方" class="btn square"><i data-ico="help"></i></button>
+    </div>
+  </div>
+</header>
+<div id="nosave" role="alert" hidden></div>
+<div class="wrap layout">
+  <aside>
+    <section class="dashboard">
+      <svg class="scope" viewBox="0 0 200 200" aria-hidden="true">
+        <g fill="none" stroke="#75e7ed">
+          <circle cx="100" cy="100" r="94" stroke-width="6" stroke-dasharray="1.1 5.05" opacity=".6"/>
+          <circle cx="100" cy="100" r="85"/><circle cx="100" cy="100" r="63" stroke-dasharray="3 5"/>
+          <circle cx="100" cy="100" r="48" stroke-width="2" stroke-dasharray="52 23.4"/>
+          <circle cx="100" cy="100" r="17"/>
+          <path d="M0 100h78m44 0h78M100 0v78m0 44v78M92 100h16m-8-8v16" stroke-width="2"/>
+        </g>
+      </svg>
+      <div class="dashHeading"><h2><i data-ico="chart"></i>設定推測</h2><span id="used"></span>
+        <button data-do="detail" class="textbtn"><span class="fullDetail">内訳・条件</span><span id="shortDetail"></span><i data-ico="next"></i></button>
+      </div>
+      <div class="highs">
+        <div><span>設定4以上</span><strong id="high">50.0%</strong></div>
+        <div><span>設定5以上</span><strong id="highest">33.3%</strong></div>
+      </div>
+      <div id="bars"></div>
+      <div class="footline"><span id="estimateState"></span><button data-do="guide" class="textbtn">計算方法<i data-ico="help"></i></button></div>
+    </section>
+    <section class="session surface">
+      <div class="between"><h2><i data-ico="notebook"></i>実戦メモ</h2><button class="textbtn" data-do="manage">編集<i data-ico="next"></i></button></div>
+      <div class="between"><span id="runTitle"></span><b id="totalGame"></b></div>
+      <textarea aria-label="実戦メモ" id="quickMemo" rows="2" placeholder="店名、台番号、気づいたことなど"></textarea>
+      <button class="btn full" data-do="compare"><i data-ico="compare"></i>設定別にデータを比較</button>
+    </section>
+  </aside>
+  <main id="main">
+    <nav id="nav" aria-label="カウンターの切り替え">
+      <div class="segmented" id="mode">
+        <button data-mode="0"><i data-ico="chart"></i>設定判別</button>
+        <button data-mode="1"><i data-ico="count"></i>データ収集</button>
+      </div>
+      <div id="tabs"></div>
+    </nav>
+    <button id="warning" data-do="detail" hidden></button>
+    <section id="content"></section>
+    <div id="bottom">
+      <button class="btn" data-do="compare"><i data-ico="compare"></i>設定別の集計</button>
+      <button class="btn" data-do="guide"><i data-ico="help"></i>使い方</button>
+    </div>
+  </main>
+</div>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" data-do="close" class="btn square" aria-label="閉じる"><i data-ico="close"></i></button></div>
+  <div id="panel"></div><div class="dialogEnd"><button class="btn" data-do="close">閉じる</button></div>
+  <input type="file" accept=".json,application/json" id="import" hidden>
+</dialog>
+<div id="toast" role="status"></div>
+<noscript>このアプリにはJavaScriptが必要です。</noscript>
+<script>
+'use strict';
+// SAO2 chatgpt(1).xlsx の項目と設定1シートの確率。各配列は設定1～6の順。
+const FIELDS = {
+  "NC3":["推測(通常)","A3","総合ゲーム数"],
+  "NC5":["推測(通常)","A5","共通チャンス目B回数"],
+  "NC7":["推測(通常)","A7","共通チャンス目AB"],
+  "NF7":["推測(通常)","D7","確定CZ当選"],
+  "NC9":["推測(通常)","A9","低確中スイカ"],
+  "NF9":["推測(通常)","D9","チャージ当選"],
+  "NC11":["推測(通常)","A11","低確中強チェリー"],
+  "NF11":["推測(通常)","D11","高確中チェリー"],
+  "NC13":["推測(通常)","A13","CZ当選"],
+  "NF13":["推測(通常)","D13","CZ当選"],
+  "NC15":["推測(通常)","A15","CZ失敗時"],
+  "NF15":["推測(通常)","D15","暗夜の決闘発生"],
+  "NC17":["推測(通常)","A17","アイテム獲得"],
+  "NC19":["推測(通常)","A19","AT直撃"],
+  "NC21":["推測(通常)","A21","バレットカウンター"],
+  "NC23":["推測(通常)","A23","CZ当選"],
+  "ZC3":["推測 (CZ)","A3","CZ弾痕0"],
+  "ZF3":["推測 (CZ)","D3","当選"],
+  "ZC5":["推測 (CZ)","A5","CZ弾痕1"],
+  "ZF5":["推測 (CZ)","D5","当選"],
+  "ZC7":["推測 (CZ)","A7","CZ弾痕2"],
+  "ZF7":["推測 (CZ)","D7","当選"],
+  "ZC9":["推測 (CZ)","A9","CZ弾痕3"],
+  "ZF9":["推測 (CZ)","D9","当選"],
+  "ZC11":["推測 (CZ)","A11","CZ弾痕4"],
+  "ZF11":["推測 (CZ)","D11","当選"],
+  "ZC13":["推測 (CZ)","A13","CZ弾痕5"],
+  "ZF13":["推測 (CZ)","D13","当選"],
+  "ZC15":["推測 (CZ)","A15","CZ弾痕6"],
+  "ZF15":["推測 (CZ)","D15","当選"],
+  "ZC17":["推測 (CZ)","A17","CZ弾痕7"],
+  "ZF17":["推測 (CZ)","D17","当選"],
+  "ZC19":["推測 (CZ)","A19","CZ弾痕8"],
+  "ZF19":["推測 (CZ)","D19","当選"],
+  "ZC21":["推測 (CZ)","A21","CZ弾痕9"],
+  "ZF21":["推測 (CZ)","D21","当選"],
+  "AC3":["推測 (AT) ","A3","AT開始時荒野スタート"],
+  "AF3":["推測 (AT) ","D3","当選"],
+  "AC5":["推測 (AT) ","A5","AT開始時バギースタート"],
+  "AF5":["推測 (AT) ","D5","当選"],
+  "AC7":["推測 (AT) ","A7","ATセット"],
+  "AF7":["推測 (AT) ","D7","継続当選"],
+  "AC9":["推測 (AT) ","A9","スナイパー中中・右中"],
+  "AF9":["推測 (AT) ","D9","スナイパー中中・右上"],
+  "AC11":["推測 (AT) ","A11","スナイパー中中・中上"],
+  "AC13":["推測 (AT) ","A13","未到達デスガン1,2戦目"],
+  "AF13":["推測 (AT) ","D13","当選"],
+  "AC15":["推測 (AT) ","A15","シノン＋キリト"],
+  "AF15":["推測 (AT) ","D15","シノンYシャツ"],
+  "AC17":["推測 (AT) ","A17","詩及クッション"],
+  "AF17":["推測 (AT) ","D17","シノンシャワー"],
+  "AC19":["推測 (AT) ","A19","シノンソファー"],
+  "AF19":["推測 (AT) ","D19","全員集合水着"],
+  "AC21":["推測 (AT) ","A21","シノン木漏れ日"],
+  "AF21":["推測 (AT) ","D21","全員集合パジャマ"],
+  "AC23":["推測 (AT) ","A23","シノン夏祭り"],
+  "AC25":["推測 (AT) ","A25","詩及みかん"],
+  "AC27":["推測 (AT) ","A27","銅トロ"],
+  "AC29":["推測 (AT) ","A29","銀トロ"],
+  "AC31":["推測 (AT) ","A31","金トロ"],
+  "AC33":["推測 (AT) ","A33","稲妻トロ"],
+  "AC35":["推測 (AT) ","A35","虹トロ"],
+  "SA2":["Sheet1","A2","共通ベル"],
+  "SD2":["Sheet1","D2","当選"],
+  "SA4":["Sheet1","A4","バレット目E"],
+  "SD4":["Sheet1","D4","当選"],
+  "SA6":["Sheet1","A6","強バレット目"],
+  "SD6":["Sheet1","D6","当選"],
+  "SA10":["Sheet1","A10","初回20G"],
+  "SD10":["Sheet1","D10","当選"],
+  "SA12":["Sheet1","A12","初回40G"],
+  "SD12":["Sheet1","D12","当選"],
+  "SA14":["Sheet1","A14","初回60G"],
+  "SD14":["Sheet1","D14","当選"],
+  "SA16":["Sheet1","A16","初回80G"],
+  "SD16":["Sheet1","D16","当選"],
+  "SA18":["Sheet1","A18","2回目以降20G"],
+  "SD18":["Sheet1","D18","当選"],
+  "SA20":["Sheet1","A20","2回目以降40G"],
+  "SD20":["Sheet1","D20","当選"],
+  "SA22":["Sheet1","A22","2回目以降60G"],
+  "SD22":["Sheet1","D22","当選"],
+  "SA24":["Sheet1","A24","2回目以降80G"],
+  "SD24":["Sheet1","D24","当選"],
+  "SA26":["Sheet1","A26","2回目以降100G"],
+  "SD26":["Sheet1","D26","当選"],
+  "SA28":["Sheet1","A28","2回目以降120G"],
+  "SD28":["Sheet1","D28","当選"],
+  "SA30":["Sheet1","A30","2回目以降140G"],
+  "SD30":["Sheet1","D30","当選"],
+  "SA32":["Sheet1","A32","4回目以降20G"],
+  "SD32":["Sheet1","D32","当選"],
+  "SA34":["Sheet1","A34","4回目以降40G"],
+  "SD34":["Sheet1","D34","当選"],
+  "SA36":["Sheet1","A36","4回目以降60G"],
+  "SD36":["Sheet1","D36","当選"],
+  "SA38":["Sheet1","A38","4回目以降80G"],
+  "SD38":["Sheet1","D38","当選"],
+  "SA40":["Sheet1","A40","4回目以降100G"],
+  "SD40":["Sheet1","D40","当選"],
+  "SA42":["Sheet1","A42","4回目以降120G"],
+  "SD42":["Sheet1","D42","当選"],
+  "SA44":["Sheet1","A44","4回目以降140G"],
+  "SD44":["Sheet1","D44","当選"],
+  "SA48":["Sheet1","A48","1回目ダイン"],
+  "SD48":["Sheet1","D48","1回目銃士"],
+  "SA50":["Sheet1","A50","1回目ペイル"],
+  "SD50":["Sheet1","D50","1回目デスガン"],
+  "SA52":["Sheet1","A52","1回目闇風"],
+  "SA54":["Sheet1","A54","2回目ダイン"],
+  "SD54":["Sheet1","D54","2回目銃士"],
+  "SA56":["Sheet1","A56","2回目ペイル"],
+  "SD56":["Sheet1","D56","2回目デスガン"],
+  "SA58":["Sheet1","A58","2回目闇風"],
+  "SA60":["Sheet1","A60","4回目ダイン"],
+  "SD60":["Sheet1","D60","4回目銃士"],
+  "SA62":["Sheet1","A62","4回目ペイル"],
+  "SD62":["Sheet1","D62","4回目デスガン"],
+  "SA64":["Sheet1","A64","4回目闇風"],
+  "SA68":["Sheet1","A68","中中・右上右中"],
+  "SA70":["Sheet1","A70","中上中中・右上"],
+  "SA72":["Sheet1","A72","左中・中中・右上"],
+  "SA74":["Sheet1","A74","左中・中中・右中"],
+  "SA77":["Sheet1","A77","中上中中・右上右中"],
+  "SA79":["Sheet1","A79","左中・中上中中・右中"],
+  "SA81":["Sheet1","A81","左中・中中・右上右中"],
+  "SA85":["Sheet1","A85","中中・右中"],
+  "SA87":["Sheet1","A87","中中・右上"],
+  "SA89":["Sheet1","A89","中上中中"],
+  "SA92":["Sheet1","A92","中中・右上右中"],
+  "SA94":["Sheet1","A94","中上中中・右上"],
+  "SA96":["Sheet1","A96","左中・中中・右上"],
+  "SA98":["Sheet1","A98","左中・中中・右中"],
+  "SA101":["Sheet1","A101","中上中中・右上右中"],
+  "SA103":["Sheet1","A103","左中・中上中中・右中"],
+  "SA105":["Sheet1","A105","左中・中中・右上右中"],
+  "SA109":["Sheet1","A109","100"],
+  "SA111":["Sheet1","A111","300"],
+  "SA113":["Sheet1","A113","ナイトバトル"],
+  "SA115":["Sheet1","A115","スプラッシュ"],
+  "SA117":["Sheet1","A117","漁夫あり"],
+  "SA119":["Sheet1","A119","漁夫なし"],
+  "SA122":["Sheet1","A122","ナイトバトル"],
+  "SA124":["Sheet1","A124","スプラッシュ"],
+  "SA126":["Sheet1","A126","漁夫あり"],
+  "SA128":["Sheet1","A128","漁夫なし"],
+  "SA131":["Sheet1","A131","100"],
+  "SA133":["Sheet1","A133","300"],
+  "SA135":["Sheet1","A135","ナイトバトル"],
+  "SA137":["Sheet1","A137","スプラッシュ"],
+  "SA139":["Sheet1","A139","漁夫あり"],
+  "SA141":["Sheet1","A141","漁夫なし"],
+  "SA144":["Sheet1","A144","100"],
+  "SA146":["Sheet1","A146","300"],
+  "SA148":["Sheet1","A148","ナイトバトル"],
+  "SA150":["Sheet1","A150","スプラッシュ"],
+  "SA152":["Sheet1","A152","漁夫あり"],
+  "SA154":["Sheet1","A154","漁夫なし"],
+  "SA157":["Sheet1","A157","ナイトバトル"],
+  "SA159":["Sheet1","A159","スプラッシュ"],
+  "SA161":["Sheet1","A161","漁夫あり"],
+  "SA163":["Sheet1","A163","漁夫なし"],
+  "SA166":["Sheet1","A166","100"],
+  "SA168":["Sheet1","A168","300"],
+  "SA170":["Sheet1","A170","ナイトバトル"],
+  "SA172":["Sheet1","A172","スプラッシュ"],
+  "SA174":["Sheet1","A174","漁夫あり"],
+  "SA176":["Sheet1","A176","漁夫なし"],
+  "SA179":["Sheet1","A179","100"],
+  "SA181":["Sheet1","A181","300"],
+  "SA183":["Sheet1","A183","ナイトバトル"],
+  "SA185":["Sheet1","A185","スプラッシュ"],
+  "SA187":["Sheet1","A187","漁夫あり"],
+  "SA189":["Sheet1","A189","漁夫なし"],
+  "SA192":["Sheet1","A192","100"],
+  "SA194":["Sheet1","A194","300"],
+  "SA196":["Sheet1","A196","ナイトバトル"],
+  "SA198":["Sheet1","A198","スプラッシュ"],
+  "SA200":["Sheet1","A200","漁夫あり"],
+  "SA202":["Sheet1","A202","漁夫なし"],
+  "SA205":["Sheet1","A205","ナイトバトル"],
+  "SA207":["Sheet1","A207","スプラッシュ"],
+  "SA209":["Sheet1","A209","漁夫あり"],
+  "SA211":["Sheet1","A211","漁夫なし"],
+  "SA214":["Sheet1","A214","100"],
+  "SA216":["Sheet1","A216","300"],
+  "SA218":["Sheet1","A218","ナイトバトル"],
+  "SA220":["Sheet1","A220","スプラッシュ"],
+  "SA222":["Sheet1","A222","漁夫あり"],
+  "SA224":["Sheet1","A224","漁夫なし"],
+  "SA227":["Sheet1","A227","バレットなし"],
+  "SD227":["Sheet1","D227","当選"],
+  "SA229":["Sheet1","A229","ウルティマ"],
+  "SD229":["Sheet1","D229","当選"]
+};
+const GROUPS = [
+  {"title":"AT引き戻し","tab":"引き戻し","rows":[{"label":"共通ベル","id":"SA2","win":"SD2"},{"label":"バレット目E","id":"SA4","win":"SD4"},{"label":"強バレット目","id":"SA6","win":"SD6"}]},
+  {"title":"AT中G数による狙撃手チャンス突入率","tab":"G数","rows":[{"label":"初回20G","id":"SA10","win":"SD10"},{"label":"初回40G","id":"SA12","win":"SD12"},{"label":"初回60G","id":"SA14","win":"SD14"},{"label":"初回80G","id":"SA16","win":"SD16"},{"label":"2回目以降20G","id":"SA18","win":"SD18"},{"label":"2回目以降40G","id":"SA20","win":"SD20"},{"label":"2回目以降60G","id":"SA22","win":"SD22"},{"label":"2回目以降80G","id":"SA24","win":"SD24"},{"label":"2回目以降100G","id":"SA26","win":"SD26"},{"label":"2回目以降120G","id":"SA28","win":"SD28"},{"label":"2回目以降140G","id":"SA30","win":"SD30"},{"label":"4回目以降20G","id":"SA32","win":"SD32"},{"label":"4回目以降40G","id":"SA34","win":"SD34"},{"label":"4回目以降60G","id":"SA36","win":"SD36"},{"label":"4回目以降80G","id":"SA38","win":"SD38"},{"label":"4回目以降100G","id":"SA40","win":"SD40"},{"label":"4回目以降120G","id":"SA42","win":"SD42"},{"label":"4回目以降140G","id":"SA44","win":"SD44"}]},
+  {"title":"狙撃手チャンス対戦相手","tab":"対戦相手","rows":[{"label":"1回目ダイン","id":"SA48"},{"label":"1回目銃士","id":"SD48"},{"label":"1回目ペイル","id":"SA50"},{"label":"1回目デスガン","id":"SD50"},{"label":"1回目闇風","id":"SA52"},{"label":"2回目ダイン","id":"SA54"},{"label":"2回目銃士","id":"SD54"},{"label":"2回目ペイル","id":"SA56"},{"label":"2回目デスガン","id":"SD56"},{"label":"2回目闇風","id":"SA58"},{"label":"4回目ダイン","id":"SA60"},{"label":"4回目銃士","id":"SD60"},{"label":"4回目ペイル","id":"SA62"},{"label":"4回目デスガン","id":"SD62"},{"label":"4回目闇風","id":"SA64"}]},
+  {"title":"スナイパーチャンス　3個","tab":"弾痕","rows":[{"label":"中中・右上右中","id":"SA68","pattern":[4,2,5]},{"label":"中上中中・右上","id":"SA70","pattern":[1,4,2]},{"label":"左中・中中・右上","id":"SA72","pattern":[3,4,2]},{"label":"左中・中中・右中","id":"SA74","pattern":[3,4,5]}]},
+  {"title":"スナイパーチャンス　4個","tab":"弾痕","rows":[{"label":"中上中中・右上右中","id":"SA77","pattern":[1,4,2,5]},{"label":"左中・中上中中・右中","id":"SA79","pattern":[3,1,4,5]},{"label":"左中・中中・右上右中","id":"SA81","pattern":[3,4,2,5]}]},
+  {"title":"デスガン　2個","tab":"弾痕","rows":[{"label":"中中・右中","id":"SA85","pattern":[4,5]},{"label":"中中・右上","id":"SA87","pattern":[4,2]},{"label":"中上中中","id":"SA89","pattern":[1,4]}]},
+  {"title":"デスガン　3個","tab":"弾痕","rows":[{"label":"中中・右上右中","id":"SA92","pattern":[4,2,5]},{"label":"中上中中・右上","id":"SA94","pattern":[1,4,2]},{"label":"左中・中中・右上","id":"SA96","pattern":[3,4,2]},{"label":"左中・中中・右中","id":"SA98","pattern":[3,4,5]}]},
+  {"title":"デスガン　4個","tab":"弾痕","rows":[{"label":"中上中中・右上右中","id":"SA101","pattern":[1,4,2,5]},{"label":"左中・中上中中・右中","id":"SA103","pattern":[3,1,4,5]},{"label":"左中・中中・右上右中","id":"SA105","pattern":[3,4,2,5]}]},
+  {"title":"1回目狙撃手チャンス報酬(ダイン)","tab":"報酬","rows":[{"label":"100","id":"SA109"},{"label":"300","id":"SA111"},{"label":"ナイトバトル","id":"SA113"},{"label":"スプラッシュ","id":"SA115"},{"label":"漁夫あり","id":"SA117"},{"label":"漁夫なし","id":"SA119"}]},
+  {"title":"1回目狙撃手チャンス報酬(闇風)","tab":"報酬","rows":[{"label":"ナイトバトル","id":"SA122"},{"label":"スプラッシュ","id":"SA124"},{"label":"漁夫あり","id":"SA126"},{"label":"漁夫なし","id":"SA128"}]},
+  {"title":"1回目狙撃手チャンス報酬(銃士x)","tab":"報酬","rows":[{"label":"100","id":"SA131"},{"label":"300","id":"SA133"},{"label":"ナイトバトル","id":"SA135"},{"label":"スプラッシュ","id":"SA137"},{"label":"漁夫あり","id":"SA139"},{"label":"漁夫なし","id":"SA141"}]},
+  {"title":"2回目狙撃手チャンス報酬(ペイル)","tab":"報酬","rows":[{"label":"100","id":"SA144"},{"label":"300","id":"SA146"},{"label":"ナイトバトル","id":"SA148"},{"label":"スプラッシュ","id":"SA150"},{"label":"漁夫あり","id":"SA152"},{"label":"漁夫なし","id":"SA154"}]},
+  {"title":"2回目狙撃手チャンス報酬(闇風)","tab":"報酬","rows":[{"label":"ナイトバトル","id":"SA157"},{"label":"スプラッシュ","id":"SA159"},{"label":"漁夫あり","id":"SA161"},{"label":"漁夫なし","id":"SA163"}]},
+  {"title":"2回目狙撃手チャンス報酬(銃士x)","tab":"報酬","rows":[{"label":"100","id":"SA166"},{"label":"300","id":"SA168"},{"label":"ナイトバトル","id":"SA170"},{"label":"スプラッシュ","id":"SA172"},{"label":"漁夫あり","id":"SA174"},{"label":"漁夫なし","id":"SA176"}]},
+  {"title":"デスガン報酬","tab":"報酬","rows":[{"label":"100","id":"SA179"},{"label":"300","id":"SA181"},{"label":"ナイトバトル","id":"SA183"},{"label":"スプラッシュ","id":"SA185"},{"label":"漁夫あり","id":"SA187"},{"label":"漁夫なし","id":"SA189"}]},
+  {"title":"4回目狙撃手チャンス報酬(ダイン)","tab":"報酬","rows":[{"label":"100","id":"SA192"},{"label":"300","id":"SA194"},{"label":"ナイトバトル","id":"SA196"},{"label":"スプラッシュ","id":"SA198"},{"label":"漁夫あり","id":"SA200"},{"label":"漁夫なし","id":"SA202"}]},
+  {"title":"4回目狙撃手チャンス報酬(闇風)","tab":"報酬","rows":[{"label":"ナイトバトル","id":"SA205"},{"label":"スプラッシュ","id":"SA207"},{"label":"漁夫あり","id":"SA209"},{"label":"漁夫なし","id":"SA211"}]},
+  {"title":"4回目狙撃手チャンス報酬(銃士x)","tab":"報酬","rows":[{"label":"100","id":"SA214"},{"label":"300","id":"SA216"},{"label":"ナイトバトル","id":"SA218"},{"label":"スプラッシュ","id":"SA220"},{"label":"漁夫あり","id":"SA222"},{"label":"漁夫なし","id":"SA224"}]},
+  {"title":"デスガンバトル","tab":"デスガン","rows":[{"label":"バレットなし","id":"SA227","win":"SD227"},{"label":"ウルティマ","id":"SA229","win":"SD229"}]}
+];
+const FACTORS = [
+  {"row":3,"group":"通常時","title":"共通チャンス目B","hit":"NC5","rates":[0.000946073793755913,0.0010070493454179255,0.0010681478316599017,0.001129177958446251,0.00119019281123542,0.0012512512512512512],"base":"NC3","denom":[1057.0,993.0,936.2,885.6,840.2,799.2]},
+  {"row":10,"group":"通常時","title":"共通チャンス目AB → 確定CZ","hit":"NF7","rates":[0.004,0.008,0.008,0.016,0.023,0.051],"base":"NC7"},
+  {"row":18,"group":"通常時","title":"低確中スイカ → チャージ","hit":"NF9","rates":[0.402,0.445,0.41,0.484,0.422,0.551],"base":"NC9"},
+  {"row":26,"group":"通常時","title":"低確中強チェリー → CZ","hit":"NC13","rates":[0.2,0.21,0.2,0.25,0.2,0.33],"base":"NC11"},
+  {"row":33,"group":"通常時","title":"高確中チェリー → CZ","hit":"NF13","rates":[0.5,0.51,0.52,0.55,0.58,0.6],"base":"NF11"},
+  {"row":41,"group":"通常時","title":"CZ失敗 → アイテム獲得","hit":"NC17","rates":[0.203,0.211,0.219,0.227,0.25,0.301],"base":"NC15"},
+  {"row":48,"group":"通常時","title":"CZ失敗 → 暗夜の決闘","hit":"NF15","rates":[0.0078125,0.0078125,0.010416666666666666,0.010416666666666666,0.0078125,0.015625],"base":"NC15"},
+  {"row":56,"group":"通常時","title":"AT直撃","hit":"NC19","rates":[5.5273659890115964e-05,7.061897531866812e-05,6.948884009228118e-05,0.00011767474699929395,0.00021171638473101433,0.0002927657581169307],"base":"NC3","denom":[18091.8,14160.5,14390.8,8498.0,4723.3,3415.7]},
+  {"row":64,"group":"通常時","title":"バレットカウンター → CZ","hit":"NC23","rates":[0.2,0.21,0.2,0.25,0.21,0.28],"base":"NC21"},
+  {"row":72,"group":"CZ","title":"弾痕0個 → 当選","hit":"ZF3","rates":[0.016,0.055,0.027,0.109,0.039,0.156],"base":"ZC3"},
+  {"row":79,"group":"CZ","title":"弾痕1個 → 当選","hit":"ZF5","rates":[0.1144,0.1459,0.1243,0.1981,0.1351,0.2404],"base":"ZC5"},
+  {"row":86,"group":"CZ","title":"弾痕2個 → 当選","hit":"ZF7","rates":[0.2128,0.244,0.2216,0.2872,0.2312,0.3248],"base":"ZC7"},
+  {"row":93,"group":"CZ","title":"弾痕3個 → 当選","hit":"ZF9","rates":[0.3112,0.3385,0.3189,0.3763,0.3273,0.4092],"base":"ZC9"},
+  {"row":100,"group":"CZ","title":"弾痕4個 → 当選","hit":"ZF11","rates":[0.4096,0.433,0.4162,0.4654,0.4234,0.4936],"base":"ZC11"},
+  {"row":107,"group":"CZ","title":"弾痕5個 → 当選","hit":"ZF13","rates":[0.508,0.5275,0.5135,0.5545,0.5195,0.578],"base":"ZC13"},
+  {"row":114,"group":"CZ","title":"弾痕6個 → 当選","hit":"ZF15","rates":[0.6064,0.622,0.6108,0.6436,0.6156,0.6624],"base":"ZC15"},
+  {"row":121,"group":"CZ","title":"弾痕7個 → 当選","hit":"ZF17","rates":[0.7048,0.7165,0.7081,0.7327,0.7117,0.7468],"base":"ZC17"},
+  {"row":128,"group":"CZ","title":"弾痕8個 → 当選","hit":"ZF19","rates":[0.8032,0.811,0.8054,0.8218,0.8078,0.8312],"base":"ZC19"},
+  {"row":135,"group":"CZ","title":"弾痕9個 → 当選","hit":"ZF21","rates":[0.9016,0.9055,0.9027,0.909,0.9039,0.9156],"base":"ZC21"},
+  {"row":143,"group":"AT開始時","title":"荒野スタート","hit":"AC3","rates":[0.6,0.4,0.6,0.4,0.6,0.4]},
+  {"row":150,"group":"AT開始時","title":"バギースタート","hit":"AC5","rates":[0.4,0.6,0.4,0.6,0.4,0.6]},
+  {"row":158,"group":"AT","title":"ATセット → 継続","hit":"AF7","rates":[0.06,0.065,0.066,0.077,0.113,0.131],"base":"AC7"},
+  {"row":166,"group":"スナイパー2個","title":"スナイパー中中・右中","hit":"AC9","rates":[0.39,0.49,0.39,0.49,0.39,0.49]},
+  {"row":173,"group":"スナイパー2個","title":"スナイパー中中・右上","hit":"AF9","rates":[0.54,0.49,0.54,0.49,0.54,0.49]},
+  {"row":180,"group":"スナイパー2個","title":"スナイパー中中・中上","hit":"AC11","rates":[0.07,0.02,0.07,0.02,0.07,0.02]},
+  {"row":188,"group":"AT","title":"未到達デスガン1,2戦目 → 当選","hit":"AF13","rates":[0.125,0.075,0.15,0.08,0.25,0.12],"base":"AC13"},
+  {"row":196,"group":"AT終了画面","title":"シノン＋キリト","hit":"AC15","rates":[0.505,0.4599999999999999,0.45,0.43,0.375,0.375]},
+  {"row":203,"group":"AT終了画面","title":"詩及クッション","hit":"AC17","rates":[0.192,0.128,0.18,0.12,0.18,0.12]},
+  {"row":210,"group":"AT終了画面","title":"シノンソファー","hit":"AC19","rates":[0.128,0.192,0.12,0.18,0.12,0.18]},
+  {"row":217,"group":"AT終了画面","title":"シノン木漏れ日","hit":"AC21","rates":[0.13,0.14,0.15,0.16,0.17,0.18]},
+  {"row":224,"group":"AT終了画面","title":"シノン夏祭り","hit":"AC23","rates":[0.04,0.05,0.06,0.06,0.06,0.07]},
+  {"row":231,"group":"AT終了画面","title":"詩及みかん","hit":"AC25","rates":[0.005,0.005,0.005,0.005,0.05,0.02]},
+  {"row":238,"group":"AT終了画面","title":"シノンYシャツ","hit":"AF15","rates":[0.0,0.025,0.025,0.025,0.025,0.025]},
+  {"row":245,"group":"AT終了画面","title":"シノンシャワー","hit":"AF17","rates":[0.0,0.0,0.01,0.01,0.01,0.01]},
+  {"row":252,"group":"AT終了画面","title":"全員集合水着","hit":"AF19","rates":[0.0,0.0,0.0,0.01,0.01,0.01]},
+  {"row":259,"group":"AT終了画面","title":"全員集合パジャマ","hit":"AF21","rates":[0.0,0.0,0.0,0.0,0.0,0.01]},
+  {"row":267,"group":"トロフィー","title":"銅トロ","hit":"AC27","rates":[0.0,1.0,1.0,1.0,1.0,1.0]},
+  {"row":274,"group":"トロフィー","title":"銀トロ","hit":"AC29","rates":[0.0,0.0,1.0,1.0,1.0,1.0]},
+  {"row":281,"group":"トロフィー","title":"金トロ","hit":"AC31","rates":[0.0,0.0,0.0,1.0,1.0,1.0]},
+  {"row":288,"group":"トロフィー","title":"稲妻トロ","hit":"AC33","rates":[0.0,0.0,0.0,0.0,1.0,1.0]},
+  {"row":295,"group":"トロフィー","title":"虹トロ","hit":"AC35","rates":[0.0,0.0,0.0,0.0,0.0,1.0]}
+];
+const V1_TO_V2 = {
+  "A2":"A2",
+  "D2":"D2",
+  "A4":"A4",
+  "D4":"D4",
+  "A6":"A6",
+  "D6":"D6",
+  "A10":"A10",
+  "D10":"D10",
+  "A12":"A12",
+  "D12":"D12",
+  "A14":"A14",
+  "D14":"D14",
+  "A16":"A16",
+  "D16":"D16",
+  "A18":"A18",
+  "D18":"D18",
+  "A20":"A20",
+  "D20":"D20",
+  "A22":"A22",
+  "D22":"D22",
+  "A24":"A24",
+  "D24":"D24",
+  "A26":"A26",
+  "D26":"D26",
+  "A28":"A28",
+  "D28":"D28",
+  "A30":"A30",
+  "D30":"D30",
+  "A34":"A48",
+  "D34":"D48",
+  "A36":"A50",
+  "D36":"D50",
+  "A38":"A52",
+  "A40":"A54",
+  "D40":"D54",
+  "A42":"A56",
+  "D42":"D56",
+  "A44":"A58",
+  "A48":"A68",
+  "A50":"A70",
+  "A52":"A72",
+  "A55":"A75",
+  "A57":"A77",
+  "A59":"A79",
+  "A61":"A81",
+  "A64":"A84",
+  "A66":"A86",
+  "A68":"A88",
+  "A72":"A92",
+  "A74":"A94",
+  "A76":"A96",
+  "A79":"A99",
+  "A81":"A101",
+  "A83":"A103",
+  "A85":"A105",
+  "A88":"A108",
+  "A90":"A110",
+  "A92":"A112",
+  "A96":"A116",
+  "A98":"A118",
+  "A100":"A120",
+  "A102":"A122",
+  "D96":"A124",
+  "D98":"A126",
+  "A105":"A129",
+  "A107":"A131",
+  "D105":"A133",
+  "D107":"A135",
+  "A110":"A138",
+  "A112":"A140",
+  "A114":"A142",
+  "A116":"A144",
+  "D110":"A146",
+  "D112":"A148",
+  "A119":"A151",
+  "A121":"A153",
+  "A123":"A155",
+  "A125":"A157",
+  "D119":"A159",
+  "D121":"A161",
+  "A128":"A164",
+  "A130":"A166",
+  "D128":"A168",
+  "D130":"A170",
+  "A133":"A173",
+  "A135":"A175",
+  "A137":"A177",
+  "A139":"A179",
+  "D133":"A181",
+  "D135":"A183",
+  "A142":"A186",
+  "A144":"A188",
+  "A146":"A190",
+  "A148":"A192",
+  "D142":"A194",
+  "D144":"A196"
+};
+const V2_TO_V3 = {
+  "A2":"SA2",
+  "D2":"SD2",
+  "A4":"SA4",
+  "D4":"SD4",
+  "A6":"SA6",
+  "D6":"SD6",
+  "A10":"SA10",
+  "D10":"SD10",
+  "A12":"SA12",
+  "D12":"SD12",
+  "A14":"SA14",
+  "D14":"SD14",
+  "A16":"SA16",
+  "D16":"SD16",
+  "A18":"SA18",
+  "D18":"SD18",
+  "A20":"SA20",
+  "D20":"SD20",
+  "A22":"SA22",
+  "D22":"SD22",
+  "A24":"SA24",
+  "D24":"SD24",
+  "A26":"SA26",
+  "D26":"SD26",
+  "A28":"SA28",
+  "D28":"SD28",
+  "A30":"SA30",
+  "D30":"SD30",
+  "A32":"SA32",
+  "D32":"SD32",
+  "A34":"SA34",
+  "D34":"SD34",
+  "A36":"SA36",
+  "D36":"SD36",
+  "A38":"SA38",
+  "D38":"SD38",
+  "A40":"SA40",
+  "D40":"SD40",
+  "A42":"SA42",
+  "D42":"SD42",
+  "A44":"SA44",
+  "D44":"SD44",
+  "A48":"SA48",
+  "D48":"SD48",
+  "A50":"SA50",
+  "D50":"SD50",
+  "A52":"SA52",
+  "A54":"SA54",
+  "D54":"SD54",
+  "A56":"SA56",
+  "D56":"SD56",
+  "A58":"SA58",
+  "A60":"SA60",
+  "D60":"SD60",
+  "A62":"SA62",
+  "D62":"SD62",
+  "A64":"SA64",
+  "A75":"SA68",
+  "A77":"SA70",
+  "A79":"SA72",
+  "A81":"SA74",
+  "A84":"SA77",
+  "A86":"SA79",
+  "A88":"SA81",
+  "A92":"SA85",
+  "A94":"SA87",
+  "A96":"SA89",
+  "A99":"SA92",
+  "A101":"SA94",
+  "A103":"SA96",
+  "A105":"SA98",
+  "A108":"SA101",
+  "A110":"SA103",
+  "A112":"SA105",
+  "A116":"SA109",
+  "A120":"SA113",
+  "A122":"SA115",
+  "A124":"SA117",
+  "A126":"SA119",
+  "A129":"SA122",
+  "A131":"SA124",
+  "A133":"SA126",
+  "A135":"SA128",
+  "A138":"SA131",
+  "A142":"SA135",
+  "A144":"SA137",
+  "A146":"SA139",
+  "A148":"SA141",
+  "A151":"SA144",
+  "A155":"SA148",
+  "A157":"SA150",
+  "A159":"SA152",
+  "A161":"SA154",
+  "A164":"SA157",
+  "A166":"SA159",
+  "A168":"SA161",
+  "A170":"SA163",
+  "A173":"SA166",
+  "A177":"SA170",
+  "A179":"SA172",
+  "A181":"SA174",
+  "A183":"SA176",
+  "A186":"SA179",
+  "A190":"SA183",
+  "A192":"SA185",
+  "A194":"SA187",
+  "A196":"SA189",
+  "A199":"SA192",
+  "A203":"SA196",
+  "A205":"SA198",
+  "A207":"SA200",
+  "A209":"SA202",
+  "A212":"SA205",
+  "A214":"SA207",
+  "A216":"SA209",
+  "A218":"SA211",
+  "A221":"SA214",
+  "A225":"SA218",
+  "A227":"SA220",
+  "A229":"SA222",
+  "A231":"SA224",
+  "A68":"AC9",
+  "A70":"AF9",
+  "A72":"AC11"
+};
+const LEGACY = {
+  "A118":["1回目狙撃手チャンス報酬(ダイン)","SA111"],
+  "A140":["1回目狙撃手チャンス報酬(銃士x)","SA133"],
+  "A153":["2回目狙撃手チャンス報酬(ペイル)","SA146"],
+  "A175":["2回目狙撃手チャンス報酬(銃士x)","SA168"],
+  "A188":["デスガン報酬","SA181"],
+  "A201":["4回目狙撃手チャンス報酬(ダイン)","SA194"],
+  "A223":["4回目狙撃手チャンス報酬(銃士x)","SA216"]
+};
+
+// 設定推測とデータの移行。画面に依存しない計算部分。
+const APP = 'sao2-counter';
+const KEY = APP + '-v3';
+const MAX = 999999999;
+const IDS = Object.keys(FIELDS);
+const SIX = [1,2,3,4,5,6];
+const shared = ['NC5','NC19','NC17','NF15'];
+const defaults = {sniper:'raw', screen:'raw'};
+const byHit = Object.fromEntries(FACTORS.map(f => [f.hit,f]));
+const recordRows = GROUPS.flatMap(g => g.rows.map(r => ({...r,group:g.title,tab:g.tab})));
+
+function localDate(){
+  const d = new Date();
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function empty(){
+  return {counts:Object.fromEntries(IDS.map(id=>[id,0])),tracked:[],legacy:{},...defaults,
+    memo:'',name:'',date:localDate(),confirmed:0};
+}
+function usedRates(f,s){
+  if(f.group==='スナイパー2個' && s.sniper==='off')return null;
+  if(f.group==='AT終了画面' && s.screen==='off')return null;
+  return f.rates;
+}
+// 試行数を共用する4項目は、各々が記録対象の時だけ「0回」を証拠に含める。
+function observation(f,s){
+  const n = f.base ? s.counts[f.base] : null, k = s.counts[f.hit];
+  const rates = usedRates(f,s);
+  let reason = '';
+  if(!rates) reason = '記録のみ';
+  else if(shared.includes(f.hit) && !s.tracked.includes(f.hit)) reason = '対象外';
+  else if(f.base && k>n) reason = n ? '試行超過' : '分母未入力';
+  else if(f.base ? !n : !k) reason = '未入力';
+  return {f,n,k,rates,reason};
+}
+function predict(s){
+  const log = SIX.map(()=>0);
+  const obs = FACTORS.map(f=>observation(f,s));
+  let active=0;
+  for(const {f,n,k,rates,reason} of obs){
+    if(reason) continue;
+    active++;
+    // 二項係数・多項係数は全設定で同じため、正規化時に相殺される。
+    rates.forEach((p,i)=>{
+      if(k>0) log[i] += k*Math.log(p);
+      if(f.base && n>k) log[i] += (n-k)*Math.log1p(-p);
+    });
+  }
+  const max=Math.max(...log);
+  if(!Number.isFinite(max))return {obs,active,error:true,p:null};
+  const w=log.map(v=>Math.exp(v-max)), sum=w.reduce((a,b)=>a+b,0);
+  const p=w.map(v=>v/sum);
+  return {obs,active,p,log,high:p[3]+p[4]+p[5],top:p[4]+p[5],
+    leaders:SIX.filter(i=>Math.abs(log[i-1]-max)<1e-9)};
+}
+function setCount(s,id,value){
+  if(!IDS.includes(id) || !Number.isSafeInteger(value) || value<0 || value>MAX) return;
+  const wasZero=s.counts[id]===0;
+  s.counts[id]=value;
+  if(wasZero && value>0 && shared.includes(id) && !s.tracked.includes(id)) s.tracked.push(id);
+}
+function warnings(s,result){
+  const a=result.obs.filter(x=>['試行超過','分母未入力'].includes(x.reason)).map(x=>x.f.title);
+  for(const r of recordRows) if(r.win && s.counts[r.win]>s.counts[r.id]) a.push(r.group+'・'+r.label);
+  if(s.counts.AF3>s.counts.AC3) a.push('荒野スタート・当選');
+  if(s.counts.AF5>s.counts.AC5) a.push('バギースタート・当選');
+  return a;
+}
+function ensure(ok){if(!ok)throw Error('データ形式または数値を確認してください。');}
+function number(n){ensure(Number.isSafeInteger(n) && n>=0 && n<=MAX);return n;}
+function object(x){return x!=null && typeof x==='object' && !Array.isArray(x);}
+function readRun(x){
+  ensure(object(x) && object(x.counts) && object(x.legacy) && Array.isArray(x.tracked));
+  const s=empty();
+  for(const id of IDS) s.counts[id]=number(x.counts[id]);
+  for(const k of Object.keys(x.legacy)){ensure(Object.hasOwn(LEGACY,k));s.legacy[k]=number(x.legacy[k]);}
+  ensure(x.tracked.every(k=>shared.includes(k)));
+  s.tracked=[...new Set(x.tracked)];
+  for(const k of ['screen','sniper']){ensure(['raw','off'].includes(x[k]));s[k]=x[k];}
+  for(const k of ['memo','name','date']){ensure(typeof x[k]==='string');s[k]=x[k];}
+  ensure(/^\d{4}-\d{2}-\d{2}$/.test(s.date) && [0,...SIX].includes(x.confirmed));
+  s.confirmed=x.confirmed;
+  return s;
+}
+function unpack(x,fromFile=false){
+  ensure(object(x) && (!fromFile || x.app===APP));
+  if(x.version===3){
+    ensure(x.app===APP && Array.isArray(x.history));
+    return {current:readRun(x.current),history:x.history.map(readRun)};
+  }
+  ensure([1,2].includes(x.version) && object(x.counts));
+  const s=empty();
+  const known=x.version===1?Object.keys(V1_TO_V2):[...Object.keys(V2_TO_V3),...Object.keys(LEGACY)];
+  ensure(Object.keys(x.counts).length>0 && Object.keys(x.counts).every(k=>known.includes(k)));
+  for(const id of known){
+    const k=x.version===1?V1_TO_V2[id]:id;
+    const n=number(x.counts[id]??0);
+    if(Object.hasOwn(LEGACY,k)){if(n)s.legacy[k]=n;}
+    else s.counts[V2_TO_V3[k]]=n;
+  }
+  if(typeof x.memo==='string') s.memo=x.memo;
+  return {current:s,history:[]};
+}
+function pack(db){return {app:APP,version:3,current:db.current,history:db.history};}
+
+// 収集項目の割合を比較するときに使う分母。同じ実戦内の同じ種類の合計だけを使う。
+const compareGroups = GROUPS.concat([{
+  title:'AT開始時ステージ',
+  rows:[{id:'AC3',win:'AF3',label:'荒野スタート'},{id:'AC5',win:'AF5',label:'バギースタート'}]
+}]);
+function population(row){
+  if(row.win) return [row.id];
+  const group=GROUPS.find(g=>g.title===row.group);
+  return group.rows.filter(r=>{
+    if(row.tab==='対戦相手') return r.label[0]===row.label[0];
+    if(row.tab==='報酬') return r.label.startsWith('漁夫')===row.label.startsWith('漁夫');
+    return true;
+  }).map(r=>r.id);
+}
+function aggregate(runs,row){
+  const ids=population(row);
+  let n=0,k=0,samples=0,bad=0;
+  for(const s of runs){
+    const denominator=ids.reduce((a,id)=>a+s.counts[id],0);
+    const numerator=s.counts[row.win||row.id];
+    if(numerator>denominator){bad++;continue;}
+    if(!denominator)continue;
+    n+=denominator;k+=numerator;samples++;
+  }
+  return {n,k,samples,bad};
+}
+function csvCell(v){
+  let s=String(v??'');
+  if(/^[\s\u0000-\u001f]*[=+\-@＝＋－＠]/.test(s))s="'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+}
+const precision=v=>v==null?'':(v*100).toFixed(6)+'%';
+function csvData(runs){
+  const rows=[['実戦ID','日付','実戦名','確認した設定','設定1推測','設定2推測','設定3推測','設定4推測','設定5推測','設定6推測','設定4以上','設定5以上','推測に使用した項目数','弾痕2個の扱い','終了画面の扱い','用途','分類','項目','種別','回数','分母','実測率','判別への反映','シート','ラベルセル','メモ']];
+  const modes={off:'記録のみ',raw:'Excel値'};
+  runs.forEach((s,i)=>{
+    const b=predict(s);
+    const meta=[i+1,s.date,s.name,s.confirmed||'未確認',...SIX.map(v=>precision(b.p?.[v-1])),precision(b.high),precision(b.top),b.active,modes[s.sniper],modes[s.screen]];
+    function emit(id,role,group,label,kind,n,usage){
+      const k=s.counts[id];
+      rows.push([...meta,role,group,label,kind,k,n,n && k<=n ?precision(k/n):'',usage,...FIELDS[id].slice(0,2),s.memo]);
+    }
+    for(const id of IDS.filter(k=>!k.startsWith('S'))){
+      const f=b.obs.find(o=>o.f.hit===id), bases=b.obs.filter(o=>o.f.base===id);
+      const aux=id==='AF3'||id==='AF5';
+      const label=aux?(id==='AF3'?'荒野スタート・当選':'バギースタート・当選'):f?.f.title||FIELDS[id][2];
+      const category=f?.f.group||bases[0]?.f.group||'AT開始時';
+      emit(id,aux?'記録専用':'設定判別',category,label,aux?'当選':bases.length?'試行':f?.f.base?'当選・出現':'出現',
+        aux?s.counts[id==='AF3'?'AC3':'AC5']:f?.n,aux?'記録のみ':f?(f.reason||'反映'):(bases.some(o=>!o.reason)?'分母に使用':'未使用'));
+    }
+    for(const r of recordRows){
+      const n=population(r).reduce((a,k)=>a+s.counts[k],0);
+      emit(r.id,'記録専用',r.group,r.label,r.win?'試行':'出現',r.win?null:n,'対象外');
+      if(r.win)emit(r.win,'記録専用',r.group,r.label,'当選',n,'対象外');
+    }
+    for(const [key,value] of Object.entries(s.legacy)){
+      rows.push([...meta,'旧版',LEGACY[key][0],'200','出現',value,'','','対象外','旧版',key,s.memo]);
+    }
+  });
+  return '\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+}
+
+const icons={
+  chart:'<path d="M4 20v-5m5 5V9m6 11V4m5 16V7"/>',
+  count:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8h10M8 12h.1m4 0h.1m4 0h.1M8 16h.1m4 0h.1m4 0h.1"/>',
+  folder:'<path d="M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM3 10h18"/>',
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .5-1 1.2-1 2M12 17h.01"/>',
+  notebook:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 8h4m-4 4h4m-4 4h4m4-8h5m-5 4h4"/>',
+  undo:'<path d="M4 9h10a6 6 0 0 1 0 12h-3M9 4 4 9l5 5"/>',
+  compare:'<path d="M4 4v16h16M8 16v-5m5 5V5m5 11V8"/>',
+  next:'<path d="m9 5 7 7-7 7"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  save:'<path d="M5 3h11l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM8 3v6h8V3M7 21v-7h10v7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+  check:'<path d="m4 13 5 5L20 6"/>',
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.01"/>',
+  target:'<circle cx="12" cy="12" r="8"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/>'
+};
+function icon(id){return '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[id]+'</svg>';}
+document.querySelectorAll('[data-ico]').forEach(e=>e.outerHTML=icon(e.dataset.ico));
+
+const $=id=>document.getElementById(id);
+const all=(selector,root=document)=>[...root.querySelectorAll(selector)];
+const html=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const fmt=v=>v.toLocaleString('ja-JP');
+function percent(v){
+  if(v==null)return '—';
+  if(v===0)return '0%';
+  if(v>0 && v<.0005)return '<0.1%';
+  if(v<1 && v>.9995)return '>99.9%';
+  return (v*100).toFixed(1)+'%';
+}
+function ratio(n,k,unit=false){
+  if(k>n)return n?'試行超過':'分母なし';
+  if(!n)return '—';
+  if(unit && k>0)return '1/'+(n/k).toLocaleString('ja-JP',{maximumFractionDigits:1});
+  return percent(k/n);
+}
+function option(value,label,active){
+  return '<option value="'+html(value)+'"'+(value===active?' selected':'')+'>'+html(label)+'</option>';
+}
+function act(id,label,cls='btn',data=''){
+  return '<button class="'+cls+'" data-do="'+id+'" '+data+'>'+label+'</button>';
+}
+function head(title,extra=''){
+  return '<div class="sectionHead"><h2>'+title+'</h2>'+extra+'</div>';
+}
+function section(title,cards,extra='',id=''){
+  return '<section class="group"'+(id?' id="'+id+'"':'')+'>'+head(title,extra)+'<div class="grid">'+cards+'</div></section>';
+}
+function step(id,title,hint=''){
+  const lab=html(title+(hint?' '+hint:''));
+  return '<div class="step" data-id="'+id+'">'+(hint?'<span>'+hint.replace('CZ当選','CZ<wbr>当選').replace('確定CZ','確定<wbr>CZ').replace('チャージ','チャー<wbr>ジ')+'</span>':'')+
+    '<button class="minus" aria-label="'+lab+'を1減らす" data-change="-1">'+icon('minus')+'</button>'+
+    '<input inputmode="numeric" autocomplete="off" pattern="[0-9]*" aria-label="'+lab+'" maxlength="9" type="text">'+
+    '<button class="plus" aria-label="'+lab+'を1増やす" data-change="1">'+icon('plus')+'</button></div>';
+}
+function cardHead(title,extra=''){
+  return '<div class="cardHead"><h3>'+title+'</h3>'+extra+'</div>';
+}
+function diagram(pattern){
+  return '<div class="pattern" aria-hidden="true">'+Array.from({length:9},(_,i)=>'<b class="'+(pattern.includes(i)?'mark':'')+'"></b>').join('')+'</div>';
+}
+function single(id,label,pattern=null,context=''){
+  return '<div class="card surface">'+cardHead(label)+(pattern?diagram(pattern):'')+step(id,context+label.replace(/<[^>]*>/g,''))+'</div>';
+}
+function stat(n,k,reciprocal=false){
+  return '<span class="rate" data-n="'+n+'" data-k="'+k+'" data-recip="'+Number(reciprocal)+'"></span>';
+}
+function pair(n,k,title,win='当選',base='試行',context=''){
+  return '<div class="card surface pair">'+cardHead(title,stat(n,k))+step(n,context+title,base)+step(k,context+title,win)+'</div>';
+}
+function total(id,title,games=false){
+  const buttons=games?'<div class="add">'+act('add','+100','mini','data-val="100"')+act('add','+1000','mini','data-val="1000"')+'</div>':'';
+  return '<div class="card surface total">'+cardHead(title,buttons)+step(id,title)+'</div>';
+}
+function linked(id,label){
+  const f=byHit[id];
+  return '<div class="card surface linked">'+cardHead(label)+step(id,label)+
+    '<div class="between"><label class="tracking"><input type="checkbox" data-track="'+id+'">判別に使う</label>'+stat(f.base,id,!!f.denom)+'</div></div>';
+}
+function normalView(){
+  return section('ゲーム数・直撃',total('NC3','総合ゲーム数',true)+linked('NC5','共通チャンス目B')+linked('NC19','AT直撃'),
+    act('guide',icon('info')+'0回の扱い','textbtn'))+
+    section('小役・CZ当選',pair('NC7','NF7','共通チャンス目AB','確定CZ')+
+      pair('NC9','NF9','低確中スイカ','チャージ')+pair('NC11','NC13','低確中強チェリー','CZ当選')+
+      pair('NF11','NF13','高確中チェリー','CZ当選')+pair('NC21','NC23','バレットカウンター','CZ当選'),
+      '<span class="hint">試行と当選は別々に入力</span>')+
+    section('CZ失敗時',total('NC15','CZ失敗回数')+linked('NC17','アイテム獲得')+linked('NF15','暗夜の決闘発生'));
+}
+function czView(){
+  return section('CZ弾痕別の当選率',FACTORS.filter(f=>f.group==='CZ').map((f,i)=>pair(f.base,f.hit,'弾痕 '+i+'個')).join(''),
+    '<span class="hint">0〜9個</span>');
+}
+function atView(){
+  return section('AT開始時ステージ',pair('AC3','AF3','荒野スタート','当選','開始')+pair('AC5','AF5','バギースタート','当選','開始'),
+    '<span class="hint">開始回数のみ判別に使用</span>')+
+    section('AT継続・デスガン',pair('AC7','AF7','ATセット','継続')+pair('AC13','AF13','未到達デスガン1,2戦目'))+
+    section('スナイパーチャンス 2個',single('AC9','中中・右中',[4,5])+single('AF9','中中・右上',[4,2])+single('AC11','中中・中上',[4,1]),
+      act('detail',modeLabel('sniper')+icon('next'),'textbtn'),'sniper');
+}
+function endView(){
+  return section('AT終了画面',['AC15','AF15','AC17','AF17','AC19','AF19','AC21','AF21','AC23','AC25'].map(id=>single(id,FIELDS[id][2])).join(''),
+    act('detail',modeLabel('screen')+icon('next'),'textbtn'))+
+    section('トロフィー',FACTORS.filter(f=>f.group==='トロフィー').map((f,i)=>single(f.hit,'<i class="medal m'+i+'"></i>'+f.title)).join(''));
+}
+const NAV=[['通常時','CZ','AT','終了画面・トロフィー'],['引き戻し','G数','対戦相手','弾痕','報酬','デスガン']];
+const filters={
+ 'G数':['初回','2回目以降','4回目以降'],
+ '対戦相手':['1回目','2回目','4回目'],
+ '弾痕':['スナイパー','デスガン'],
+ '報酬':['1回目','2回目','デスガン','4回目']
+};
+const sub=Object.fromEntries(Object.keys(filters).map(t=>[t,0]));
+let mode=0,tabs=[0,0];
+function dataView(t){
+  const filter=filters[t], part=filter?.[sub[t]];
+  let out='<div class="context">'+icon('info')+'このタブの記録は設定推測に含みません。</div>';
+  if(filter)out+='<div class="filters">'+filter.map((f,i)=>'<button data-part="'+i+'" aria-pressed="'+(f===part)+'">'+f+'</button>').join('')+'</div>';
+  if(t==='弾痕' && sub[t]===0)out+=act('sniper','2個の入力は「設定判別 → AT」へ'+icon('next'),'linkrow');
+  for(const g of GROUPS.filter(g=>g.tab===t)){
+    let rows=g.rows;
+    if(filter){
+      if(t==='G数' || t==='対戦相手')rows=rows.filter(r=>r.label.startsWith(part));
+      else if(!g.title.startsWith(part))continue;
+    }
+    const title=g.title.replace('AT中G数による狙撃手チャンス突入率','AT中の狙撃手チャンス突入率').replace('狙撃手チャンス報酬(',' 報酬（').replace(')','）').replaceAll('　',' ');
+    const cards=rows.map(r=>r.win?pair(r.id,r.win,r.label,'当選','試行',g.title+' '):single(r.id,r.label,r.pattern,g.title+' ')).join('');
+    const total=rows[0].win||t==='報酬'?'':'<span class="hint" data-sum="'+rows.map(r=>r.id).join(',')+'"></span>';
+    out+=section(title,cards,total);
+  }
+  return out;
+}
+function paint(){
+  document.body.classList.toggle('collect',mode===1);
+  all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.mode)===mode));
+  const i=tabs[mode];
+  $('tabs').innerHTML=NAV[mode].map((t,j)=>'<button data-tab="'+j+'" aria-pressed="'+(i===j)+'">'+t+'</button>').join('');
+  $('content').innerHTML=mode?dataView(NAV[1][i]):[normalView,czView,atView,endView][i]();
+  refresh();
+}
+function bars(){
+  $('bars').innerHTML=SIX.map(i=>'<div id="b'+i+'" class="bar"><span>設定'+i+'</span><b><i></i></b><strong>—</strong></div>').join('');
+}
+function dash(r){
+  $('used').textContent=r.active?r.active+'項目':'入力前';
+  $('shortDetail').textContent=r.active?'内訳 '+r.active+'件':'内訳 0件';
+  $('high').textContent=percent(r.high);
+  $('highest').textContent=percent(r.top);
+  $('estimateState').textContent=r.error?'条件を確認してください':!r.active?'入力前は各設定が均等です':'参考値 • 各設定を同じ確率と仮定';
+  SIX.forEach(i=>{
+    const b=$('b'+i),v=r.p?.[i-1];
+    b.querySelector('strong').textContent=percent(v);
+    b.querySelector('i').style.width=((v||0)*100)+'%';
+    b.classList.toggle('lead',!!r.active && r.leaders?.includes(i) && r.leaders.length<6);
+  });
+  const errors=warnings(run(),r);
+  $('warning').hidden=!r.error && !errors.length;
+  $('warning').textContent=r.error?'計算条件を確認してください ›':errors.length+'件の入力を確認してください　›';
+}
+function updateNumber(input,v){
+  input.value=String(v);
+  input.style.setProperty('--digits',String(input.value.length));
+}
+function refresh(){
+  const s=run(),c=s.counts;
+  dash(predict(s));
+  $('undo').disabled=!past.length;
+  $('totalGame').textContent=fmt(c.NC3)+' G';
+  $('runTitle').textContent=s.name||s.date.replaceAll('-','/');
+  if($('quickMemo').value!==s.memo)$('quickMemo').value=s.memo;
+  all('.step').forEach(el=>{
+    const v=c[el.dataset.id];
+    const input=el.querySelector('input');
+    if(document.activeElement!==input)updateNumber(input,v);
+    el.querySelector('.minus').disabled=v===0;
+    el.querySelector('.plus').disabled=v>=MAX;
+  });
+  all('[data-track]').forEach(b=>b.checked=s.tracked.includes(b.dataset.track));
+  all('[data-n]').forEach(e=>{
+    const n=c[e.dataset.n],k=c[e.dataset.k],paused=shared.includes(e.dataset.k) && !s.tracked.includes(e.dataset.k);
+    e.textContent=paused?'—':ratio(n,k,e.dataset.recip==='1');
+    e.classList.toggle('invalid',!paused && k>n);
+  });
+  all('[data-sum]').forEach(el=>el.textContent='計 '+fmt(el.dataset.sum.split(',').reduce((sum,k)=>sum+c[k],0))+'回');
+}
+
+function show(title,body){
+  $('dialogTitle').textContent=title;
+  $('panel').innerHTML=body;
+  if(!$('dialog').open)$('dialog').showModal();
+  $('dialog').scrollTop=0;
+}
+function modeLabel(key){
+  return {raw:'Excel値',off:'記録のみ'}[run()[key]];
+}
+function modeChoice(id,label){
+  const opts=[['off','記録のみ'],['raw','Excel値を使用']];
+  return '<label class="stack">'+label+'<select data-model="'+id+'">'+opts.map(([k,l])=>option(k,l,run()[id])).join('')+'</select></label>';
+}
+function rateReference(f,rates,i){
+  if(f.denom)return '1/'+f.denom[i];
+  return Number((rates[i]*100).toFixed(4))+'%';
+}
+function details(){
+  const s=run(),r=predict(s),errs=warnings(s,r);
+  let out=errs.length?'<div class="warn">試行回数または分母が足りません。該当する率は計算から外しています。<ul>'+errs.map(err=>'<li>'+html(err)+'</li>').join('')+'</ul></div>':'';
+  out+='<h3>推測に使う確率</h3>'+modeChoice('sniper','スナイパーチャンスの弾痕2個')+
+    modeChoice('screen','AT終了画面')+
+    '<p class="small">弾痕2個とAT終了画面は更新版Excelの確率を使用します。記録のみを選ぶと、そのグループの全項目を推測から外します。</p>';
+  const included=r.obs.filter(o=>!o.reason);
+  out+='<h3>反映中の項目（'+included.length+'）</h3>';
+  if(!included.length)out+='<p>まだ判別に使える記録がありません。</p>';
+  for(const o of included)out+='<div class="line"><span>'+o.f.title+'</span><b>'+(o.n===null?o.k+'回':o.k+' / '+o.n+'　'+html(ratio(o.n,o.k,!!o.f.denom)))+'</b></div>';
+  out+='<h3>設定別の確率表</h3><p>各項目を開くと、設定1～6の数値を確認できます。トロフィーの「対象」は候補に残る設定です。</p>';
+  const groups=[...new Set(FACTORS.map(f=>f.group))];
+  for(const g of groups){
+    out+='<details><summary>'+g+'</summary>';
+    for(const o of r.obs.filter(o=>o.f.group===g)){
+      const f=o.f;
+      out+='<div class="line"><b>'+f.title+'</b><small>'+(o.reason||'反映中')+'</small></div>';
+      const table=(arr)=>'<div class="refs">'+SIX.map((i)=>'<span>設定'+i+'<b>'+(g==='トロフィー'?(arr[i-1]?'対象':'除外'):rateReference(f,arr,i-1))+'</b></span>').join('')+'</div>';
+      out+=table(f.rates);
+    }
+    out+='</details>';
+  }
+  show('判別の内訳・条件',out+act('guide',icon('help')+'計算方法・使い方','btn full'));
+}
+function guide(){
+  show('使い方・計算方法',
+    '<h3>実戦中の入力</h3><p>＋と−で1ずつ増減します。数字をタップすると直接入力できます。試行と当選は別々に数えてください。誤入力は「戻す」で直せます。</p>'+
+    '<h3>0回と未記録の違い</h3><p>総合ゲーム数とCZ失敗回数を共用する4項目は、1回以上の入力で「判別に使う」がオンになります。観測して0回だった場合は自分でオンにしてください。回数を減らして0に戻した場合もオンのままです。数えていない場合はオフにします。</p>'+
+    '<p>それ以外の試行・当選の組では、試行が1回以上なら当選0回も計算に使います。当選が試行より多い場合は警告を出し、その率を除外します。</p>'+
+    '<h3>記録したデータを比較する</h3><p>「データ収集」の全項目と、荒野・バギーの当選回数は記録専用です。設定推測は変わりません。弾痕2個は「設定判別 → AT」から入力します。</p>'+
+    '<p>1台・1実戦ごとに「保存・履歴」から履歴に残します。設定が確認できた場合だけ設定欄を選びます。比較では未確認の実戦も分けて表示します。</p>'+
+    '<h3>推測値の読み方</h3><p>入力前の設定1～6はそれぞれ1/6です。Excelの「設定1」シートを使い、試行と当選は二項分布、開始ステージ・弾痕2個・終了画面は各パターンの出現確率の積で比較します。トロフィーは候補を絞ります。</p>'+
+    '<p>表の参照先は入力名に合わせました。共通チャンス目Bは総合ゲーム数を分母にします。未到達デスガンは同じ行の当選回数を、終了画面はそれぞれの出現回数を使います。</p>'+
+    '<p>項目が独立であると仮定した参考値です。同じ出来事に関連する項目や一部だけを選んで記録した場合、推測が偏ることがあります。表示は丸めるため合計は100%からずれる場合があります。</p>'+
+    '<h3>記録を守るには</h3><p>自動保存先はこのブラウザ内です。別の端末には同期されません。定期的に「保存・履歴」からJSONを保存してください。CSVはExcelでの分析用です。</p>'+
+    act('detail','判別の内訳・条件'+icon('next'),'btn full'));
+}
+function manage(){
+  const s=run(),old=Object.entries(s.legacy);
+  let out='<div class="formgrid"><label class="stack">日付<input id="date" type="date" value="'+s.date+'"></label>'+
+    '<label class="stack">確認した設定<select id="confirmed">'+[0,...SIX].map(i=>option(i,i?'設定'+i:'未確認',s.confirmed)).join('')+'</select></label></div>'+
+    '<label class="stack">実戦名<input id="name" type="text" value="'+html(s.name)+'" placeholder="例　店名・台番号"></label>'+
+    '<label class="stack">メモ<textarea id="memo" rows="2" placeholder="気づいたこと">'+html(s.memo)+'</textarea></label>'+
+    '<p class="small">確認した設定は集計にだけ使用します。推測中は未確認のままにしてください。</p>'+
+    act('archive',icon('save')+'履歴に保存して次の実戦へ','btn full primary')+
+    '<div class="grid smallgap">'+act('csv',icon('download')+'今回のCSV')+act('reset','カウントをリセット','btn danger')+'</div>';
+  if(old.length){
+    out+='<details><summary>旧報酬「200」の記録</summary><p>旧版の200は新しい300とは分けてあります。</p>'+
+      old.map(([id,n])=>'<div class="line"><span>'+LEGACY[id][0]+'</span>'+n+'回</div>').join('')+act('convert','200を300に移す')+'</details>';
+  }
+  out+='<h3>履歴（'+db.history.length+'件）</h3>';
+  if(!db.history.length)out+='<p>実戦を保存すると、ここに表示されます。</p>';
+  else {
+    out+='<div class="grid smallgap">'+act('compare',icon('compare')+'設定別に比較')+act('csvAll',icon('download')+'全履歴CSV')+'</div>';
+    db.history.forEach((a,i)=>{
+      const r=predict(a);
+      out+='<details><summary>'+html(a.date)+'　'+html(a.name||fmt(a.counts.NC3)+' G')+'　'+(a.confirmed?'設定'+a.confirmed:'未確認')+'</summary><p>'+html(a.memo)+'</p><p>'+fmt(a.counts.NC3)+' G　推測4以上 '+html(percent(r.high))+'</p>'+
+        '<div class="buttons">'+act('resume','再開','btn','data-index="'+i+'"')+act('oneCsv','CSV','btn','data-index="'+i+'"')+act('remove','削除','btn danger','data-index="'+i+'"')+'</div></details>';
+    });
+  }
+  out+='<h3>バックアップ</h3><p class="small">現在の入力と履歴をまとめてJSONに保存します。旧版のJSONも読み込めます。</p>'+
+    '<div class="grid smallgap">'+act('backup',icon('download')+'JSON保存')+act('restore','JSON読込')+'</div>';
+  show('保存・履歴',out);
+}
+let compareId=recordRows[0].id;
+function compare(){
+  let row;
+  let opt='';
+  for(const g of compareGroups){
+    const found=g.rows.find(r=>r.id===compareId);
+    if(found)row={...found,group:g.title,tab:g.tab};
+    const opts=g.rows.map(r=>option(r.id,g.title+' / '+r.label,compareId)).join('');
+    opt+='<optgroup label="'+g.title+'">'+opts+'</optgroup>';
+  }
+  const results=[...SIX,0].map(setting=>{
+    const a=aggregate(db.history.filter(r=>r.confirmed===setting),row);
+    return {setting,...a};
+  });
+  const rows=results.map(({setting,n,k,samples})=>'<tr><th>'+(setting?'設定'+setting:'未確認')+'</th><td>'+samples+'</td><td>'+fmt(k)+' / '+fmt(n)+'</td><td>'+html(ratio(n,k))+'</td></tr>').join('');
+  const note=row.win?'当選回数 ÷ 試行回数':row.tab==='報酬'?'同じ相手・回数の報酬内での割合です。漁夫あり・なしの2項目は別の合計を使います。':row.tab==='対戦相手'?'同じ回数の全対戦相手を分母にします。':'同じ弾痕数のパターン合計を分母にします。';
+  const bad=results.reduce((n,x)=>n+x.bad,0);
+  show('設定別のデータ比較','<p>保存した履歴を、手入力で確認した設定ごとに集計します。推測値は分類に使いません。</p>'+
+    '<label class="stack">比較する項目<select id="compareId">'+opt+'</select></label>'+
+    '<p>'+html(row.group)+'・'+html(row.label)+'</p><table><thead><tr><th>設定</th><th>実戦数</th><th>回数 / 分母</th><th>割合</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<p>'+note+' 分母が0の実戦は除きます。'+(bad?'試行超過の'+bad+'件も除外しました。':'')+'</p>'+
+    (!db.history.length?'<p>履歴がまだありません。現在の入力を履歴に保存すると、比較できます。</p>':'')+
+    act('manage',icon('folder')+'保存・履歴へ','btn full'));
+}
+
+let db={current:empty(),history:[]},past=[],locked=false,lastStored=null;
+const run=()=>db.current;
+let timer;
+function notice(t){
+  const x=$('toast');
+  ($('dialog').open?$('dialog'):document.body).append(x);
+  x.textContent=t;x.classList.add('show');
+  clearTimeout(timer);timer=setTimeout(()=>x.classList.remove('show'),3400);
+}
+function storageError(msg){
+  $('saveState').textContent='未保存';
+  $('saveState').classList.add('bad');
+  $('nosave').textContent=msg+' 「保存・履歴」からJSONで保存してください。';
+  $('nosave').hidden=false;
+}
+function persist(){
+  if(locked)return;
+  try{
+    if(lastStored!==localStorage.getItem(KEY)){
+      locked=true;
+      storageError('別のタブで記録が変わりました。自動保存を止めました。');
+      return;
+    }
+    const raw=JSON.stringify(pack(db));
+    localStorage.setItem(KEY,raw);lastStored=raw;
+    $('saveState').textContent='自動保存済み';
+    $('saveState').classList.remove('bad');
+    $('nosave').hidden=true;
+  }catch(e){storageError('端末に保存できません。');}
+}
+function loadData(){
+  try{
+    lastStored=localStorage.getItem(KEY);
+    const raw=lastStored??localStorage.getItem(APP+'-v2')??localStorage.getItem(APP+'-v1');
+    if(raw!=null){
+      const source=JSON.parse(raw);
+      db=unpack(source);
+      if(source.version!==3)notice('旧版の記録を引き継ぎました。旧報酬200は別に保管しています。');
+    }
+  }catch(e){locked=true;storageError('保存内容を読み取れず、自動保存を止めました。');return;}
+  persist();
+}
+function remember(full=false){
+  past.push(full?{db}:{counts:{...run().counts},tracked:[...run().tracked],legacy:{...run().legacy},screen:run().screen,sniper:run().sniper});
+  if(past.length>100)past.shift();
+}
+function commit(redraw=false){
+  persist();
+  if(redraw)paint();else refresh();
+}
+function replace(next,message){
+  remember(true);db=next;
+  $('dialog').close();commit(true);
+  window.scrollTo(0,0);notice(message);
+}
+function adjust(id,value){
+  if(value===run().counts[id])return;
+  if(!Number.isSafeInteger(value)||value<0||value>MAX){notice('0～999999999の整数を入力してください。');refresh();return;}
+  remember();setCount(run(),id,value);commit();
+}
+function hasData(s){
+  return IDS.some(k=>s.counts[k]>0) || Object.keys(s.legacy).length>0 || s.name || s.memo || s.confirmed;
+}
+function download(ext,content,suffix=''){
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([content],{type:ext==='csv'?'text/csv;charset=utf-8':'application/json'}));
+  a.href=url;
+  a.download='SAO2_'+localDate().replaceAll('-','')+suffix+'.'+ext;
+  $('dialog').append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function restoreFile(file){
+  if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    const next=unpack(data,true);
+    if(data.version!==3) next.history=db.history;
+    const message=data.version===3?'現在の入力と履歴をJSONの内容（履歴'+next.history.length+'件）に置き換えますか？':'現在の入力を旧版データに置き換えますか？ 履歴は残ります。';
+    if(confirm(message)){
+      replace(next,'読み込みました');
+    }
+  }catch(e){alert('読み込めませんでした。SAO2カウンターのJSONファイルを確認してください。');}
+  finally{$('import').value='';}
+}
+function atStart(){window.scrollTo(0,0);}
+const actions={
+  undo(){
+    const prev=past.pop();if(!prev)return;
+    if(prev.db)db=prev.db;else Object.assign(run(),prev);
+    commit(true);notice('直前の操作を戻しました');
+  },
+  close(){ $('dialog').close(); },
+  add(b){adjust('NC3',run().counts.NC3+Number(b.dataset.val));},
+  sniper(){mode=0;tabs[0]=2;paint();$('sniper').scrollIntoView({block:'center'});},
+  detail:details,manage,guide,compare,
+  csv(){download('csv',csvData([run()]));},
+  oneCsv(b){download('csv',csvData([db.history[b.dataset.index]]),'_実戦'+(Number(b.dataset.index)+1));},
+  csvAll(){download('csv',csvData(db.history),'_全履歴');},
+  backup(){download('json',JSON.stringify(pack(db),null,2),'_backup');},
+  restore(){$('import').click();},
+  archive(){
+    if(!hasData(run())){notice('保存する実戦データを入力してください。');return;}
+    if(!confirm('この実戦を履歴に保存して、新しい実戦を始めますか？'))return;
+    const s=empty();s.sniper=run().sniper;s.screen=run().screen;
+    replace({current:s,history:[run(),...db.history]},'履歴に保存しました');
+  },
+  reset(){
+    if(!confirm('今回の全カウントと旧報酬を0に戻しますか？ 実戦名・メモ・日付・履歴は残ります。'))return;
+    const s=run();
+    replace({current:{...empty(),name:s.name,memo:s.memo,date:s.date,sniper:s.sniper,screen:s.screen},history:db.history},'カウントをリセットしました');
+  },
+  resume(b){
+    const i=Number(b.dataset.index);
+    if(!confirm('選んだ実戦を履歴から取り出して再開しますか？ 現在の入力がある場合は履歴に残します。'))return;
+    const history=db.history.filter((_,j)=>i!==j);
+    if(hasData(run()))history.unshift(run());
+    replace({current:readRun(db.history[i]),history},'実戦を再開しました');
+  },
+  remove(b){
+    const i=Number(b.dataset.index);
+    if(!confirm('選択した実戦を履歴から削除しますか？'))return;
+    replace({current:readRun(run()),history:db.history.filter((_,j)=>i!==j)},'履歴を1件削除しました');
+  },
+  convert(){
+    const items=Object.entries(run().legacy);
+    if(!confirm('旧版で200に記録した回数を、同じ報酬の300に加算しますか？ 旧200の記録は空になります。'))return;
+    if(items.some(([k,n])=>run().counts[LEGACY[k][1]]+n>MAX)){notice('上限を超えます。');return;}
+    remember();
+    for(const [k,n] of items)run().counts[LEGACY[k][1]]+=n;
+    run().legacy={};commit();manage();notice('300に移しました');
+  }
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.do && Object.hasOwn(actions,d.do)){actions[d.do](b);return;}
+  if(d.change){
+    const id=b.closest('.step').dataset.id;
+    adjust(id,run().counts[id]+Number(d.change));return;
+  }
+  if(d.mode!==undefined)mode=Number(d.mode);
+  else if(d.tab!==undefined)tabs[mode]=Number(d.tab);
+  else if(d.part!==undefined)sub[NAV[mode][tabs[mode]]]=Number(d.part);
+  else return;
+  paint();atStart();
+});
+document.addEventListener('focusin',e=>{
+  const x=e.target;
+  if(x.matches('.step input'))x.select();
+});
+document.addEventListener('focusout',e=>{
+  const x=e.target;
+  if(!x.matches('.step input'))return;
+  const id=x.closest('.step').dataset.id;
+  const v=x.value.trim().normalize('NFKC');
+  if(/^\d*$/.test(v)) adjust(id,Number(v));
+  else notice('0以上の整数を入力してください。');
+  updateNumber(x,run().counts[id]);
+});
+document.addEventListener('keydown',e=>{
+  const x=e.target;
+  if(!x.matches('.step input')||e.isComposing)return;
+  if(e.key==='Escape')x.value=run().counts[x.closest('.step').dataset.id];
+  if(e.key==='Enter'||e.key==='Escape')x.blur();
+});
+document.addEventListener('input',e=>{
+  const x=e.target;
+  if(x.matches('.step input')){x.style.setProperty('--digits',String(x.value.length));return;}
+  if(x.id==='memo'||x.id==='quickMemo'){run().memo=x.value;$('quickMemo').value=x.value;}
+  else if(x.id==='name')run().name=x.value;
+  else if(x.id==='date' && /^\d{4}-\d{2}-\d{2}$/.test(x.value))run().date=x.value;
+  else if(x.id==='confirmed')run().confirmed=Number(x.value);
+  else return;
+  $('runTitle').textContent=run().name||run().date.replaceAll('-','/');persist();
+});
+document.addEventListener('change',e=>{
+  const x=e.target,d=x.dataset;
+  if(d.track){
+    remember();
+    run().tracked=run().tracked.filter(k=>k!==d.track);
+    if(x.checked)run().tracked.push(d.track);
+    commit();
+  }else if(d.model){
+    remember();run()[d.model]=x.value;commit(true);details();
+  }else if(x.id==='import')restoreFile(x.files[0]);
+  else if(x.id==='compareId'){compareId=x.value;compare();}
+  else if(x.id==='date')x.value=run().date;
+});
+window.addEventListener('pagehide',()=>{if(document.activeElement?.matches('.step input'))document.activeElement.blur();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden && document.activeElement?.matches('.step input'))document.activeElement.blur();});
+loadData();bars();paint();
+
+</script>
+</body>
+</html>
