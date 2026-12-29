@@ -1,2 +1,2 @@
 # SAO2--
-https://github.com/kurikinton744-sys/SAO2--/settings/pages
+https://kurikinton744-sys.github.io/SAO2--/
